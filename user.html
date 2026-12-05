@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard — reyxcode</title>
-<meta name="description" content="Dashboard pengguna reyxcode. Kelola nomor virtual dan terima OTP dengan mudah.">
+<title>Dashboard — zyxzotp</title>
+<meta name="description" content="Dashboard pengguna zyxzotp. Kelola nomor virtual dan terima OTP dengan mudah.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -68,6 +69,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   display: flex;
   width: 100%;
   min-height: 100vh;
+  position: relative;
+  z-index: 1;
 }
 
 /* SIDEBAR */
@@ -203,6 +206,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   font-size: .88rem;
   font-weight: 600;
   transition: all 0.2s;
+  position: relative;
+  z-index: 2;
 }
 .btn-primary { background: var(--grad); color: #fff; box-shadow: 0 8px 20px -8px rgba(59,130,246,.8); }
 .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 25px -8px rgba(59,130,246,1); }
@@ -289,6 +294,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   border: 1px solid var(--border);
   background: var(--card);
   backdrop-filter: blur(10px);
+  position: relative;
+  z-index: 5;
 }
 .form-input {
   width: 100%;
@@ -347,9 +354,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   .sidebar-overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,0.6);
     backdrop-filter: blur(4px); z-index: 90;
-    opacity: 0; visibility: hidden; transition: all 0.3s;
+    opacity: 0; visibility: hidden; pointer-events: none; transition: all 0.3s;
   }
-  .sidebar-overlay.open { opacity: 1; visibility: visible; }
+  .sidebar-overlay.open { opacity: 1; visibility: visible; pointer-events: auto; }
   .stats-grid { grid-template-columns: 1fr; }
   .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
 }
@@ -367,7 +374,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   <aside class="sidebar" id="sidebar">
     <a href="javascript:void(0)" onclick="switchView('dashboard')" class="logo">
       <span class="logo-mark">◈</span>
-      <span>reyx</span>code
+      <span>zyxz</span>otp
     </a>
 
     <nav class="nav-menu">
@@ -401,7 +408,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           <span id="navSaldo" style="color: var(--accent-2); font-family: monospace; font-weight: 700;">Rp 0</span>
         </div>
       </div>
-      <button onclick="auth.signOut()" class="nav-item" style="margin-top: 12px; color: #f87171; width:100%;">
+      <button type="button" onclick="auth.signOut()" class="nav-item" style="margin-top: 12px; color: #f87171; width:100%;">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg></span>
         Keluar
       </button>
@@ -413,11 +420,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     
     <!-- Topbar Mobile -->
     <div class="topbar-mobile">
-      <button class="btn btn-ghost" onclick="toggleSidebar()" style="width: 40px; height: 40px; padding:0;">
+      <button type="button" class="btn btn-ghost" onclick="toggleSidebar()" style="width: 40px; height: 40px; padding:0;">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
       </button>
       <div class="logo" style="font-size: 1.1rem; padding: 0; margin:0;">
-        <span class="logo-mark" style="width: 28px; height: 28px; font-size: .8rem;">◈</span> reyx<span>code</span>
+        <span class="logo-mark" style="width: 28px; height: 28px; font-size: .8rem;">◈</span> zyxz<span>otp</span>
       </div>
       <div class="avatar" id="mobileAvatar" style="width: 32px; height: 32px; font-size: .8rem;">U</div>
     </div>
@@ -426,9 +433,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     <div id="view-auth" class="w-full flex items-center justify-center">
       <div class="auth-box">
         <div class="text-center mb-8">
-          <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-white font-bold text-xl mb-4 shadow-lg shadow-blue-500/30" style="background:var(--grad)">R</div>
+          <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-white font-bold text-xl mb-4 shadow-lg shadow-blue-500/30" style="background:var(--grad)">Z</div>
           <h2 id="authTitle" class="text-2xl font-bold tracking-tight text-white">Sign In to Dashboard</h2>
-          <p id="authSubtitle" class="text-gray-400 text-sm mt-2">Manage your virtual numbers & OTPs.</p>
+          <p id="authSubtitle" class="text-gray-400 text-sm mt-2">Manage your virtual numbers & OTPs on zyxzotp.</p>
         </div>
         
         <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
@@ -474,7 +481,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     </div>
 
     <!-- 2. DASHBOARD VIEW -->
-    <div id="view-dashboard" class="hidden w-full flex-col gap-6">
+    <div id="view-dashboard" style="display:none;" class="w-full flex-col gap-6">
       <div class="page-header">
         <div class="page-title">
           <h1>Ringkasan Dasbor</h1>
@@ -509,7 +516,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           <div class="widget-header">
             <h3>Pesan Nomor Baru</h3>
           </div>
-          <div class="widget-body space-y-4" style="display:flex; flex-direction:column; gap:16px;">
+          <div class="widget-body" style="display:flex; flex-direction:column; gap:16px;">
             <!-- 1. SERVICE -->
             <div class="dropdown-container">
               <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">1. Select Service</label>
@@ -561,7 +568,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
             </div>
 
             <!-- PRICE INFO -->
-            <div id="priceInfoCard" class="hidden bg-black/30 p-4 rounded-xl border border-white/10 space-y-2.5" style="display:none;">
+            <div id="priceInfoCard" class="bg-black/30 p-4 rounded-xl border border-white/10 space-y-2.5" style="display:none;">
               <div class="flex justify-between items-center text-xs">
                 <span class="text-gray-400">Available Stock</span>
                 <span id="dispStock" class="font-mono font-bold bg-[#040914] border border-white/10 px-2.5 py-1 rounded-md text-white">0</span>
@@ -572,7 +579,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
               </div>
             </div>
 
-            <button id="btnOrderNokos" onclick="executeOrderNokos()" class="btn btn-primary w-full py-3.5 mt-2" style="width:100%;">
+            <button type="button" id="btnOrderNokos" onclick="executeOrderNokos()" class="btn btn-primary w-full py-3.5 mt-2" style="width:100%;">
               <span>Place Order</span> <i class="fa-solid fa-arrow-right"></i>
             </button>
           </div>
@@ -582,7 +589,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <div class="widget">
           <div class="widget-header">
             <h3>Nomor & OTP Aktif</h3>
-            <button onclick="pollActiveOrders()" class="btn btn-ghost" style="padding: 6px 12px; font-size: 0.75rem;">
+            <button type="button" onclick="pollActiveOrders()" class="btn btn-ghost" style="padding: 6px 12px; font-size: 0.75rem;">
               <i class="fa-solid fa-rotate-right"></i> Refresh
             </button>
           </div>
@@ -596,13 +603,13 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     </div>
 
     <!-- 3. TRANSACTIONS VIEW -->
-    <div id="view-transactions" class="hidden w-full flex-col gap-6">
+    <div id="view-transactions" style="display:none;" class="w-full flex-col gap-6">
       <div class="page-header">
         <div class="page-title">
           <h1>Transactions History</h1>
           <p>Riwayat order dan transaksi selesai/dibatalkan.</p>
         </div>
-        <button onclick="switchView('dashboard')" class="btn btn-ghost">← Kembali</button>
+        <button type="button" onclick="switchView('dashboard')" class="btn btn-ghost">← Kembali</button>
       </div>
       <div class="widget">
         <div class="widget-body" style="padding-top: 24px;">
@@ -614,21 +621,21 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     </div>
 
     <!-- 4. SUPPORT VIEW -->
-    <div id="view-support" class="hidden w-full flex-col gap-6">
+    <div id="view-support" style="display:none;" class="w-full flex-col gap-6">
       <div class="page-header">
         <div class="page-title">
           <h1>Support Center</h1>
           <p>Butuh bantuan? Kirim tiket ke admin kami.</p>
         </div>
-        <button onclick="switchView('dashboard')" class="btn btn-ghost">← Kembali</button>
+        <button type="button" onclick="switchView('dashboard')" class="btn btn-ghost">← Kembali</button>
       </div>
       <div class="widgets-row" style="grid-template-columns: 1fr;">
         <div class="widget">
           <div class="widget-header"><h3>Buat Tiket Baru</h3></div>
-          <div class="widget-body space-y-4" style="display:flex; flex-direction:column; gap:16px; padding-top:20px;">
+          <div class="widget-body" style="display:flex; flex-direction:column; gap:16px; padding-top:20px;">
             <input type="text" id="ticketSubject" placeholder="Subjek Kendala..." class="form-input">
             <textarea id="ticketMessage" rows="4" placeholder="Jelaskan kendala Anda..." class="form-input" style="resize:vertical;"></textarea>
-            <button onclick="submitTicket()" class="btn btn-primary" style="width: fit-content;">Submit Ticket</button>
+            <button type="button" onclick="submitTicket()" class="btn btn-primary" style="width: fit-content;">Submit Ticket</button>
           </div>
         </div>
         <div class="widget">
@@ -641,16 +648,16 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     </div>
 
     <!-- 5. ACCOUNT VIEW -->
-    <div id="view-account" class="hidden w-full flex-col gap-6 max-w-xl">
+    <div id="view-account" style="display:none;" class="w-full flex-col gap-6 max-w-xl">
       <div class="page-header">
         <div class="page-title">
           <h1>Account Settings</h1>
           <p>Kelola keamanan akun Anda.</p>
         </div>
-        <button onclick="switchView('dashboard')" class="btn btn-ghost">← Kembali</button>
+        <button type="button" onclick="switchView('dashboard')" class="btn btn-ghost">← Kembali</button>
       </div>
       <div class="widget">
-        <div class="widget-body space-y-4" style="display:flex; flex-direction:column; gap:16px; padding-top:24px;">
+        <div class="widget-body" style="display:flex; flex-direction:column; gap:16px; padding-top:24px;">
           <div class="p-4 bg-black/20 rounded-xl border border-white/10">
             <p class="text-xs text-gray-400">Logged in as</p>
             <p class="font-semibold text-white mt-0.5" id="accEmailDisplay">user@email.com</p>
@@ -659,22 +666,22 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
             <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Password Baru</label>
             <input type="password" id="newPassword" placeholder="Minimal 6 karakter" class="form-input">
           </div>
-          <button onclick="changePassword()" class="btn btn-primary" style="width:100%;">Update Password</button>
+          <button type="button" onclick="changePassword()" class="btn btn-primary" style="width:100%;">Update Password</button>
         </div>
       </div>
     </div>
 
     <!-- 6. FAQ VIEW -->
-    <div id="view-faq" class="hidden w-full flex-col gap-6 max-w-2xl">
+    <div id="view-faq" style="display:none;" class="w-full flex-col gap-6 max-w-2xl">
       <div class="page-header">
         <div class="page-title">
           <h1>FAQ</h1>
           <p>Pertanyaan yang sering diajukan.</p>
         </div>
-        <button onclick="switchView('dashboard')" class="btn btn-ghost">← Kembali</button>
+        <button type="button" onclick="switchView('dashboard')" class="btn btn-ghost">← Kembali</button>
       </div>
       <div class="widget">
-        <div class="widget-body space-y-4" style="display:flex; flex-direction:column; gap:16px; padding-top:24px;">
+        <div class="widget-body" style="display:flex; flex-direction:column; gap:16px; padding-top:24px;">
           <div>
             <h4 class="font-bold text-base text-white mb-1">Bagaimana cara refund saldo?</h4>
             <p class="text-gray-400 text-sm">Tekan tombol Cancel pada nomor aktif di dashboard, saldo otomatis dikembalikan 100%.</p>
@@ -728,19 +735,19 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   function switchView(viewName) {
       ['auth', 'dashboard', 'transactions', 'support', 'faq', 'account'].forEach(v => {
           const el = document.getElementById(`view-${v}`);
-          if(el) el.style.display = 'none';
+          if (el) el.style.display = 'none';
       });
       const target = document.getElementById(`view-${viewName}`);
-      if(target) target.style.display = 'flex';
+      if (target) target.style.display = 'flex';
 
       document.querySelectorAll('.nav-menu .nav-item').forEach(item => item.classList.remove('active'));
       const activeNav = document.getElementById(`nav-${viewName}`);
-      if(activeNav) activeNav.classList.add('active');
+      if (activeNav) activeNav.classList.add('active');
 
       document.getElementById('sidebar').classList.remove('open');
       document.getElementById('sidebarOverlay').classList.remove('open');
       
-      if(viewName === 'support') loadMyTickets();
+      if (viewName === 'support') loadMyTickets();
   }
 
   function loadUserSession(user) {
@@ -776,7 +783,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
               document.getElementById('sidebarAvatar').innerText = firstLetter;
               document.getElementById('mobileAvatar').innerText = firstLetter;
 
-              if(document.getElementById('view-auth').style.display !== 'none') {
+              if (document.getElementById('view-auth').style.display !== 'none') {
                   switchView('dashboard');
                   fetchKatalogData();
               }
@@ -786,7 +793,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+      switchView('auth');
       if (window.location.hash === '#register') toggleAuthMode(true);
+
       auth.onAuthStateChanged(user => {
           if (isCheckingAuthFlow) return;
           if (user) {
@@ -797,7 +806,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           }
       });
 
-      // Auto-polling OTP setiap 5 detik di latar belakang
       setInterval(() => {
           if (currentUserData) {
               pollActiveOrders();
@@ -808,7 +816,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   function toggleAuthMode(forceReg) {
       isRegisterMode = (typeof forceReg === 'boolean') ? forceReg : !isRegisterMode;
       document.getElementById('authTitle').innerText = isRegisterMode ? "Create an Account" : "Sign In to Dashboard";
-      document.getElementById('authSubtitle').innerText = isRegisterMode ? "Create a new account to start ordering." : "Manage your virtual numbers & OTPs.";
+      document.getElementById('authSubtitle').innerText = isRegisterMode ? "Create a new account to start ordering on zyxzotp." : "Manage your virtual numbers & OTPs on zyxzotp.";
       document.getElementById('userField').style.display = isRegisterMode ? 'block' : 'none';
       document.getElementById('forgotPassLink').style.display = isRegisterMode ? 'none' : 'block';
       document.getElementById('btnAuth').innerText = isRegisterMode ? "Create Account" : "Continue";
@@ -950,14 +958,14 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
   function toggleCustomDropdown(id) {
       document.querySelectorAll('.custom-select-menu').forEach(el => { 
-          if(el.id !== id) el.style.display = 'none'; 
+          if (el.id !== id) el.style.display = 'none'; 
       });
       const menu = document.getElementById(id);
       const isVisible = menu.style.display === 'flex';
       menu.style.display = isVisible ? 'none' : 'flex';
-      if(!isVisible) {
+      if (!isVisible) {
           const searchInput = menu.querySelector('input');
-          if(searchInput) { searchInput.value = ''; searchInput.focus(); filterCustomDropdown(searchInput.id, menu.querySelector('ul').id); }
+          if (searchInput) { searchInput.value = ''; searchInput.focus(); filterCustomDropdown(searchInput.id, menu.querySelector('ul').id); }
       }
   }
 
@@ -1089,7 +1097,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           if (!actContainer) return;
 
           actContainer.innerHTML = ''; 
-          if(histContainer) histContainer.innerHTML = '';
+          if (histContainer) histContainer.innerHTML = '';
           let activeCount = 0; let histCount = 0;
 
           Object.keys(localOrders).reverse().forEach(k => {
@@ -1114,7 +1122,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
                       ${status === 'ACTIVE' ? `
                           <div class="bg-black/30 p-3 rounded-xl border border-white/10 flex justify-between items-center w-full" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
                               <div class="font-mono text-sm ${otp ? 'text-emerald-400 font-bold text-base' : 'text-gray-500 animate-pulse'}">${otp || 'Waiting for SMS...'}</div>
-                              <button onclick="cancelOrder(${ord.order_id})" class="btn btn-ghost" style="padding:4px 10px; font-size:0.75rem; color:#f87171; border-color:rgba(248,113,113,0.3);">Cancel</button>
+                              <button type="button" onclick="cancelOrder(${ord.order_id})" class="btn btn-ghost" style="padding:4px 10px; font-size:0.75rem; color:#f87171; border-color:rgba(248,113,113,0.3);">Cancel</button>
                           </div>
                       ` : (otp ? `<div class="bg-black/30 p-3 rounded-xl text-emerald-400 font-mono font-bold text-center w-full">${otp}</div>` : '')}
                   </div>
@@ -1125,14 +1133,14 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           const activeCountEl = document.getElementById('dispActiveCount');
           if (activeCountEl) activeCountEl.innerText = activeCount;
 
-          if(activeCount === 0) actContainer.innerHTML = `<div class="text-center py-8 text-gray-500 text-sm">Belum ada orderan aktif.</div>`;
-          if(histContainer && histCount === 0) histContainer.innerHTML = `<div class="text-center py-8 text-gray-500 text-sm">Belum ada riwayat transaksi.</div>`;
+          if (activeCount === 0) actContainer.innerHTML = `<div class="text-center py-8 text-gray-500 text-sm">Belum ada orderan aktif.</div>`;
+          if (histContainer && histCount === 0) histContainer.innerHTML = `<div class="text-center py-8 text-gray-500 text-sm">Belum ada riwayat transaksi.</div>`;
       } catch(e) {}
   }
 
   async function cancelOrder(id) {
       Swal.fire({title: 'Batalkan Order?', text: 'Saldo dikembalikan 100%.', background: '#081020', color: '#fff', showCancelButton: true, confirmButtonColor: '#ff4d4d'}).then(async (res) => {
-          if(res.isConfirmed) {
+          if (res.isConfirmed) {
               await fetch(`${BACKEND_URL}/api/order/cancel`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order_id: id, uid: currentUserData.uid }) });
               pollActiveOrders();
           }
@@ -1142,7 +1150,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   function submitTicket() {
       const subj = document.getElementById('ticketSubject').value.trim();
       const msg = document.getElementById('ticketMessage').value.trim();
-      if(!subj || !msg) return Swal.fire({icon:'error', text:'Isi subjek dan pesan!', background:'#081020', color:'#fff'});
+      if (!subj || !msg) return Swal.fire({icon:'error', text:'Isi subjek dan pesan!', background:'#081020', color:'#fff'});
       db.ref('tickets').push({ uid: currentUserData.uid, email: currentUserData.email, subject: subj, message: msg, status: 'open', timestamp: new Date().toISOString() }).then(() => {
           Swal.fire({icon:'success', text:'Tiket terkirim!', background:'#081020', color:'#fff'});
           document.getElementById('ticketSubject').value = ''; document.getElementById('ticketMessage').value = '';
@@ -1165,11 +1173,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
   function changePassword() {
       const newPass = document.getElementById('newPassword').value;
-      if(newPass.length < 6) return Swal.fire({icon:'error', text:'Minimal 6 karakter!', background:'#081020', color:#fff'});
+      if (newPass.length < 6) return Swal.fire({icon:'error', text:'Minimal 6 karakter!', background:'#081020', color:'#fff'});
       auth.currentUser.updatePassword(newPass).then(() => {
-          Swal.fire({icon:'success', text:'Password diubah!', background:'#081020', color:#fff'});
+          Swal.fire({icon:'success', text:'Password diubah!', background:'#081020', color:'#fff'});
           document.getElementById('newPassword').value = '';
-      }).catch(() => Swal.fire({icon:'error', text:'Silakan re-login dulu sebelum ganti password.', background:'#081020', color:#fff'}));
+      }).catch(() => Swal.fire({icon:'error', text:'Silakan re-login dulu sebelum ganti password.', background:'#081020', color:'#fff'}));
   }
 </script>
 
