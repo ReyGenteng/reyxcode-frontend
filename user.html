@@ -1,773 +1,827 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>reyxcode | Dashboard</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — zyxzotp</title>
+<meta name="description" content="Dashboard pengguna zyxzotp. Kelola nomor virtual permanen dan terima OTP dengan mudah.">
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+<style>
+/* ===================== VARIABEL & RESET ===================== */
+:root{
+  --bg:#040914;
+  --bg-soft:#081020;
+  --card:rgba(255,255,255,.035);
+  --border:rgba(255,255,255,.08);
+  --border-hover:rgba(59,130,246,.4);
+  --text:#e2e8f0;
+  --muted:#94a3b8;
+  --accent:#3b82f6;
+  --accent-2:#06b6d4;
+  --grad:linear-gradient(135deg,#2563eb 0%,#3b82f6 50%,#06b6d4 100%);
+  --radius:16px;
+  --sidebar-w: 260px;
+  --danger: #ef4444;
+  --danger-bg: rgba(239, 68, 68, 0.1);
+}
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: { 
-                    colors: { 
-                        brand: { 
-                            bg: '#0d0d12', 
-                            card: '#16161f', 
-                            accent: '#ff4d4d', 
-                            success: '#00e57a', 
-                            border: '#2a2a35', 
-                            input: '#1a1a24' 
-                        } 
-                    } 
-                }
-            }
-        }
-    </script>
-    <style>
-        body { background-color: #0d0d12; color: #f1f5f9; font-family: 'Inter', sans-serif; }
-        .smscode-card { background-color: #16161f; border: 1px solid #2a2a35; border-radius: 1rem; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5); }
-        .smscode-btn { background-color: #ff4d4d; color: white; transition: all 0.2s; }
-        .smscode-btn:hover { background-color: #ff3333; transform: translateY(-1px); box-shadow: 0 4px 15px rgba(255, 77, 77, 0.3); }
-        .smscode-input { background-color: #1a1a24; border: 1px solid #2a2a35; color: white; border-radius: 0.75rem; transition: all 0.2s; }
-        .smscode-input:focus { border-color: #ff4d4d; outline: none; background-color: #22222f; }
-        .stat-box { background-color: #16161f; border: 1px solid #2a2a35; border-radius: 1rem; padding: 1.25rem; }
-        
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #2a2a35; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #4a4a5a; }
-    </style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%; overflow-x:hidden; width:100%;}
+body{
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6;
+  overflow-x:hidden;
+  width:100%;
+  -webkit-font-smoothing:antialiased;
+  display: flex;
+}
+
+::selection{background:rgba(59,130,246,.35);color:#fff}
+a{text-decoration:none;color:inherit}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#1e293b;border-radius:20px;}
+::-webkit-scrollbar-thumb:hover{background:#334155}
+
+/* ===================== BACKGROUND ===================== */
+.glow{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:
+    radial-gradient(800px 500px at 0% 0%, rgba(59,130,246,.15), transparent 70%),
+    radial-gradient(800px 500px at 100% 100%, rgba(6,182,212,.10), transparent 70%);
+}
+
+/* ===================== LAYOUT UTAMA ===================== */
+.app-container {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* ===================== SIDEBAR ===================== */
+.sidebar {
+  width: var(--sidebar-w);
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  background: var(--bg-soft);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  z-index: 100;
+  transition: transform 0.3s ease;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -.02em;
+  padding: 0 12px;
+  margin-bottom: 36px;
+}
+.logo-mark {
+  width: 32px; height: 32px;
+  border-radius: 10px;
+  background: var(--grad);
+  display: grid; place-items: center;
+  font-size: .9rem;
+  box-shadow: 0 8px 20px -8px rgba(59,130,246,.8);
+}
+.logo span { color: var(--accent-2); }
+
+.nav-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: all 0.2s;
+}
+.nav-item:hover {
+  background: rgba(255,255,255,.03);
+  color: var(--text);
+}
+.nav-item.active {
+  background: rgba(59,130,246,.1);
+  color: var(--accent);
+  border: 1px solid rgba(59,130,246,.2);
+}
+.nav-icon {
+  width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+}
+.nav-icon svg { width: 100%; height: 100%; stroke-width: 2; }
+
+.sidebar-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.02);
+  border: 1px solid var(--border);
+}
+.avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--grad);
+  display: grid; place-items: center;
+  font-weight: 700; font-size: .9rem;
+  color: #fff;
+}
+.user-info { flex: 1; overflow: hidden; }
+.user-info b { display: block; font-size: .85rem; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.user-info span { font-size: .75rem; color: var(--muted); }
+
+/* ===================== MAIN CONTENT ===================== */
+.main-content {
+  flex: 1;
+  margin-left: var(--sidebar-w);
+  padding: 32px 40px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 100%;
+}
+
+/* Topbar Mobile */
+.topbar-mobile {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.page-title h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; }
+.page-title p { font-size: .9rem; color: var(--muted); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: .88rem;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+.btn-primary { background: var(--grad); color: #fff; box-shadow: 0 8px 20px -8px rgba(59,130,246,.8); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 25px -8px rgba(59,130,246,1); }
+.btn-ghost { border: 1px solid var(--border); background: rgba(255,255,255,.03); color: var(--text); }
+.btn-ghost:hover { border-color: var(--border-hover); background: rgba(59,130,246,.08); }
+
+/* ===================== STATS GRID ===================== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.stat-card {
+  padding: 24px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--card);
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(400px 150px at 0% 0%, rgba(59,130,246,.12), transparent 70%);
+  pointer-events: none;
+}
+.stat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: .85rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  margin-bottom: 4px;
+}
+.stat-value.grad {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.stat-desc { font-size: .8rem; color: var(--accent-2); }
+
+/* ===================== WIDGET LAYOUT (Diubah jadi 1 kolom penuh) ===================== */
+.widgets-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.widget {
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.widget-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.widget-header h3 { font-size: 1.05rem; font-weight: 700; }
+.widget-body { padding: 12px 24px 24px; }
+
+/* ===================== NOMOR & OTP BOX ===================== */
+.number-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.number-item {
+  display: flex;
+  flex-direction: column; /* Agar OTP ada di bawah nomor */
+  padding: 20px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.02);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s;
+}
+.number-item:hover { border-color: var(--border-hover); }
+
+/* Bagian Atas: Nomor */
+.num-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px dashed rgba(255,255,255,.1);
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+}
+.num-left { display: flex; align-items: center; gap: 16px; }
+.num-flag {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  background: rgba(255,255,255,.05);
+  display: grid; place-items: center;
+  font-size: 1.3rem;
+}
+.num-detail b { display: block; font-size: 1.1rem; font-weight: 700; letter-spacing: 0.02em; }
+.num-detail span { font-size: .8rem; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px;}
+.badge-permanent {
+  font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+  background: rgba(6,182,212,.15); color: var(--accent-2);
+  padding: 2px 8px; border-radius: 100px; border: 1px solid rgba(6,182,212,.3);
+}
+.num-right { display: flex; gap: 8px; }
+.icon-btn {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  display: grid; place-items: center;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  transition: all 0.2s;
+}
+.icon-btn:hover { background: rgba(255,255,255,.05); color: #fff; border-color: var(--border-hover); }
+
+/* Bagian Bawah: Area OTP & Timer */
+.otp-area {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* State 1: Menunggu OTP */
+.otp-waiting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(0,0,0,.2);
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.05);
+  transition: opacity 0.3s ease;
+}
+.otp-waiting.hidden {
+  display: none;
+}
+.status-text {
+  font-size: .85rem;
+  font-weight: 500;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dot-pulse {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: pulse 1.5s infinite;
+}
+@keyframes pulse {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(59, 130, 246, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+}
+.timer-box {
+  font-family: monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent-2);
+  background: rgba(6,182,212,.1);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+/* State 2: OTP Diterima */
+.otp-received {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(6,182,212,.08);
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(6,182,212,.3);
+  animation: fadeIn 0.4s ease;
+}
+.otp-received.hidden {
+  display: none;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.otp-code {
+  font-family: monospace;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: .15em;
+  color: #fff;
+  background: rgba(0,0,0,.3);
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px dashed rgba(255,255,255,.15);
+}
+.btn-copy-otp {
+  background: var(--accent-2);
+  color: #000;
+  font-size: .8rem;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+.btn-copy-otp:hover {
+  background: #fff;
+  transform: translateY(-1px);
+}
+
+/* Tombol Cancel */
+.otp-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.btn-cancel {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: rgba(255,255,255,.05);
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  transition: all 0.3s;
+  cursor: not-allowed;
+}
+.btn-cancel.active {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-color: rgba(239, 68, 68, 0.3);
+  cursor: pointer;
+}
+.btn-cancel.active:hover {
+  background: rgba(239, 68, 68, 0.2);
+}
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width: 1024px) {
+  .widgets-row { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .app-container { flex-direction: column; }
+  
+  /* Mobile Sidebar */
+  .sidebar {
+    transform: translateX(-100%);
+    box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+  }
+  .sidebar.open { transform: translateX(0); }
+  
+  .main-content {
+    margin-left: 0;
+    padding: 20px 16px;
+  }
+  
+  .topbar-mobile { display: flex; }
+  
+  /* Overlay when sidebar is open */
+  .sidebar-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px); z-index: 90;
+    opacity: 0; visibility: hidden; transition: all 0.3s;
+  }
+  .sidebar-overlay.open { opacity: 1; visibility: visible; }
+
+  .stats-grid { grid-template-columns: 1fr; }
+  .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .btn { width: 100%; }
+  
+  /* Responsif untuk Kotak OTP */
+  .num-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .num-right { width: 100%; justify-content: flex-end; }
+  
+  .otp-waiting { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .otp-received { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .btn-copy-otp { width: 100%; text-align: center; }
+}
+</style>
 </head>
-<body class="min-h-screen flex flex-col">
 
-    <!-- Navbar & Hamburger Menu -->
-    <nav class="sticky top-0 z-50 bg-[#0d0d12]/90 backdrop-blur-md border-b border-brand-border">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <a href="javascript:void(0)" onclick="switchView('dashboard')" class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full bg-brand-accent flex items-center justify-center text-white font-bold shadow-lg shadow-brand-accent/20">R</div>
-                <span class="font-bold text-xl tracking-tight">reyx<span class="text-brand-accent">code</span></span>
-            </a>
-            
-            <div id="userMenuArea" class="hidden relative flex items-center gap-3">
-                <div class="hidden sm:flex items-center gap-2 bg-[#16161f] border border-[#2a2a35] px-3.5 py-1.5 rounded-full text-xs">
-                    <i class="fa-solid fa-wallet text-brand-success"></i>
-                    <span id="navSaldo" class="font-mono font-bold text-white">Rp 0</span>
-                </div>
+<body>
 
-                <button onclick="toggleMenu()" class="text-gray-300 hover:text-white p-2.5 bg-[#16161f] border border-[#2a2a35] hover:border-gray-600 rounded-xl transition-all">
-                    <i class="fa-solid fa-bars text-lg"></i>
-                </button>
+<div class="glow" aria-hidden="true"></div>
 
-                <div id="hamburgerMenu" class="hidden absolute right-0 top-14 w-60 bg-[#16161f] border border-[#2a2a35] rounded-2xl shadow-2xl overflow-hidden z-50">
-                    <div class="px-4 py-3.5 bg-[#1a1a24] border-b border-[#2a2a35]">
-                        <p class="text-[11px] text-gray-400 uppercase tracking-wider font-semibold">Current Balance</p>
-                        <p id="menuSaldo" class="font-mono font-bold text-lg text-brand-success mt-0.5">Rp 0</p>
-                    </div>
-                    <div class="py-1.5">
-                        <a href="javascript:void(0)" onclick="switchView('dashboard')" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-300 hover:text-white hover:bg-[#22222f] transition-colors"><i class="fa-solid fa-house w-4 text-center text-brand-accent"></i> Dashboard</a>
-                        <a href="javascript:void(0)" onclick="switchView('transactions')" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-300 hover:text-white hover:bg-[#22222f] transition-colors"><i class="fa-solid fa-receipt w-4 text-center text-gray-400"></i> Transactions</a>
-                        <a href="javascript:void(0)" onclick="switchView('support')" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-300 hover:text-white hover:bg-[#22222f] transition-colors"><i class="fa-solid fa-headset w-4 text-center text-gray-400"></i> Support Ticket</a>
-                        <a href="javascript:void(0)" onclick="switchView('faq')" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-300 hover:text-white hover:bg-[#22222f] transition-colors"><i class="fa-solid fa-circle-question w-4 text-center text-gray-400"></i> FAQ</a>
-                        <a href="javascript:void(0)" onclick="switchView('account')" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-300 hover:text-white hover:bg-[#22222f] transition-colors"><i class="fa-solid fa-user-gear w-4 text-center text-gray-400"></i> Account</a>
-                    </div>
-                    <div class="border-t border-[#2a2a35] py-1.5">
-                        <button onclick="auth.signOut()" class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-brand-accent hover:bg-brand-accent/10 font-medium transition-colors"><i class="fa-solid fa-right-from-bracket w-4 text-center"></i> Log out</button>
-                    </div>
-                </div>
-            </div>
-        </div>
+<!-- Overlay for Mobile Sidebar -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app-container">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">◈</span>
+      zyxzotp
+    </a>
+
+    <nav class="nav-menu">
+      <a href="#" class="nav-item active">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </span>
+        Dashboard
+      </a>
+      <a href="#" class="nav-item">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+        </span>
+        Nomor Saya
+      </a>
+      <a href="#" class="nav-item">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        </span>
+        Pesan OTP
+      </a>
+      <a href="#" class="nav-item">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="5" width="20" height="14" rx="2" ry="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+        </span>
+        Isi Saldo
+      </a>
+      <a href="#" class="nav-item">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </span>
+        Pengaturan
+      </a>
     </nav>
 
-    <main class="flex-grow flex items-start justify-center p-4 sm:p-6 w-full max-w-7xl mx-auto">
-        
-        <!-- AUTH VIEW (LOGIN / REGISTER) -->
-        <div id="view-auth" class="w-full max-w-md mt-8 sm:mt-12">
-            <div class="text-center mb-8">
-                <div class="w-14 h-14 rounded-full bg-brand-accent mx-auto flex items-center justify-center text-white font-bold text-2xl mb-4 shadow-lg shadow-brand-accent/30">R</div>
-                <h2 id="authTitle" class="text-2xl font-bold tracking-tight text-white">Sign In to Dashboard</h2>
-                <p id="authSubtitle" class="text-gray-400 text-sm mt-2">Manage your virtual numbers & OTPs.</p>
-            </div>
+    <div class="sidebar-footer">
+      <div class="user-profile">
+        <div class="avatar">B</div>
+        <div class="user-info">
+          <b>Budi Santoso</b>
+          <span>Free Member</span>
+        </div>
+      </div>
+      <a href="index.html" class="nav-item" style="margin-top: 12px; color: #f87171;">
+         <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        </span>
+        Keluar
+      </a>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="main-content">
+    
+    <!-- Topbar Mobile -->
+    <div class="topbar-mobile">
+      <button class="icon-btn" id="menuToggle" style="width: 40px; height: 40px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="logo" style="font-size: 1.1rem; padding: 0;">
+        <span class="logo-mark" style="width: 28px; height: 28px; font-size: .8rem;">◈</span>
+        zyxzotp
+      </div>
+      <div class="avatar" style="width: 32px; height: 32px; font-size: .8rem;">B</div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="page-title">
+        <h1>Ringkasan Dasbor</h1>
+        <p>Selamat datang kembali, Budi. Pantau nomor dan OTP kamu di sini.</p>
+      </div>
+      <a href="#" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Beli Nomor Baru
+      </a>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-header">
+          <span>Saldo Anda</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--accent)" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2" ry="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+        </div>
+        <div class="stat-value grad">Rp 145.000</div>
+        <div class="stat-desc">Cukup untuk 40+ nomor baru</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <span>Nomor Aktif</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--accent-2)" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+        </div>
+        <div class="stat-value">3 <span style="font-size: 1rem; font-weight: 500; color: var(--muted);">Nomor</span></div>
+        <div class="stat-desc" style="color: var(--accent-2);">Semua Permanen</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <span>Total OTP Diterima</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+        </div>
+        <div class="stat-value">128</div>
+        <div class="stat-desc" style="color: var(--muted);">Sejak mendaftar</div>
+      </div>
+    </div>
+
+    <!-- Widgets -->
+    <div class="widgets-row">
+      
+      <!-- Nomor Saya & OTP -->
+      <div class="widget">
+        <div class="widget-header">
+          <h3>Pesanan & Nomor Aktif</h3>
+          <span style="font-size: .75rem; color: var(--accent-2); display: flex; align-items: center; gap: 6px;">
+            <span class="dot-pulse" style="width: 6px; height: 6px;"></span> Live System
+          </span>
+        </div>
+        <div class="widget-body">
+          <div class="number-list">
             
-            <div class="smscode-card p-6 sm:p-8">
-                <form onsubmit="handleAuthSubmit(event)" class="space-y-5">
-                    <div id="userField" class="hidden">
-                        <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Username</label>
-                        <input type="text" id="regUser" placeholder="johndoe" class="smscode-input w-full p-3.5 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Email Address</label>
-                        <input type="email" id="authEmail" required placeholder="name@example.com" class="smscode-input w-full p-3.5 text-sm">
-                    </div>
-                    <div>
-                        <div class="flex justify-between items-center mb-2">
-                            <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider">Password</label>
-                            <button type="button" onclick="handleForgotPassword()" id="forgotPassLink" class="text-xs text-gray-400 hover:text-brand-accent transition-colors">Forgot Password?</button>
-                        </div>
-                        <input type="password" id="authPass" required placeholder="••••••••" class="smscode-input w-full p-3.5 text-sm">
-                    </div>
-                    <button type="submit" id="btnAuth" class="smscode-btn w-full py-3.5 rounded-xl font-bold text-sm mt-2">Continue</button>
-                </form>
-
-                <!-- Divider -->
-                <div class="relative my-6 flex items-center justify-center">
-                    <div class="border-t border-brand-border w-full"></div>
-                    <span class="bg-[#16161f] px-3 text-xs text-gray-500 uppercase tracking-wider">or</span>
-                    <div class="border-t border-brand-border w-full"></div>
+            <!-- Nomor 1 -->
+            <div class="number-item">
+              <div class="num-header">
+                <div class="num-left">
+                  <div class="num-flag">🇮🇩</div>
+                  <div class="num-detail">
+                    <b>+62 812-9931-2210</b>
+                    <span>WhatsApp · <span class="badge-permanent">Permanen</span></span>
+                  </div>
                 </div>
+                <div class="num-right">
+                  <button class="icon-btn" title="Salin Nomor" onclick="copyText(this, '+6281299312210')">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  </button>
+                </div>
+              </div>
 
-                <!-- Google Sign-In Button -->
-                <button type="button" id="btnGoogleAuth" onclick="handleGoogleLogin()" class="w-full py-3.5 px-4 rounded-xl font-semibold text-sm bg-[#1a1a24] border border-[#2a2a35] hover:border-gray-500 hover:bg-[#22222f] text-white transition-all flex items-center justify-center gap-3">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24">
-                        <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
-                        <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
-                        <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
-                        <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.9 7.4 24 12 24z"/>
-                    </svg>
-                    <span>Continue with Google</span>
-                </button>
+              <!-- Area OTP -->
+              <div class="otp-area">
+                <!-- State Menunggu -->
+                <div class="otp-waiting" id="waiting-1">
+                  <span class="status-text"><span class="dot-pulse"></span> Menunggu OTP...</span>
+                  <div class="timer-box" id="timer-1">20:00</div>
+                </div>
                 
-                <div class="mt-6 pt-6 border-t border-brand-border text-center text-sm text-gray-400">
-                    <span id="authToggleText">Don't have an account?</span> 
-                    <button type="button" onclick="toggleAuthMode()" id="authToggleBtn" class="text-white font-semibold hover:text-brand-accent transition-colors ml-1">Sign Up</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- DASHBOARD VIEW -->
-        <div id="view-dashboard" class="hidden w-full space-y-6">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-2">
-                <div>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Welcome back, <span id="welcomeUsername" class="text-brand-accent">User 👋</span></h1>
-                    <p class="text-gray-400 text-sm mt-1">Select a service and country below to rent a virtual number.</p>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div class="stat-box">
-                    <div class="flex justify-between items-start mb-2">
-                        <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Balance</span>
-                        <div class="w-8 h-8 rounded-lg bg-brand-success/10 flex items-center justify-center text-brand-success"><i class="fa-solid fa-wallet text-sm"></i></div>
-                    </div>
-                    <div id="dispSaldoStat" class="text-xl sm:text-2xl font-bold font-mono">Rp 0</div>
-                </div>
-                <div class="stat-box">
-                    <div class="flex justify-between items-start mb-2">
-                        <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Active Orders</span>
-                        <div class="w-8 h-8 rounded-lg bg-brand-accent/10 flex items-center justify-center text-brand-accent"><i class="fa-solid fa-bolt text-sm"></i></div>
-                    </div>
-                    <div id="dispActiveCount" class="text-xl sm:text-2xl font-bold font-mono">0</div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
-                <!-- ORDER FORM -->
-                <div class="lg:col-span-5">
-                    <h3 class="text-lg font-bold mb-4 flex items-center gap-2"><span class="text-brand-accent">❯</span> New Order</h3>
-                    
-                    <div class="smscode-card p-5 sm:p-6 space-y-5">
-                        <!-- 1. SERVICE -->
-                        <div class="relative dropdown-container">
-                            <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">1. Select Service</label>
-                            <button type="button" onclick="toggleCustomDropdown('dropdown-service')" class="w-full bg-[#1a1a24] border border-[#2a2a35] hover:border-gray-600 text-white p-3.5 rounded-xl text-left flex justify-between items-center text-sm transition-colors">
-                                <span id="label-service" class="truncate text-gray-300">-- Choose Application --</span> 
-                                <i class="fa-solid fa-chevron-down text-xs text-gray-500 ml-2"></i>
-                            </button>
-                            <div id="dropdown-service" class="custom-select-menu hidden absolute z-40 w-full mt-2 bg-[#1a1a24] border border-[#2a2a35] rounded-xl shadow-2xl overflow-hidden flex-col">
-                                <div class="p-2 border-b border-[#2a2a35] bg-[#121218] flex items-center gap-2">
-                                    <i class="fa-solid fa-search text-gray-500 text-xs ml-2"></i>
-                                    <input type="text" id="search-service" onkeyup="filterCustomDropdown('search-service', 'list-service')" placeholder="Search WhatsApp, Telegram..." class="w-full bg-transparent text-white text-sm p-1.5 outline-none">
-                                </div>
-                                <ul id="list-service" class="overflow-y-auto max-h-56 divide-y divide-[#2a2a35]/40">
-                                    <li class="p-4 text-xs text-gray-500 text-center">Loading services...</li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <!-- 2. COUNTRY -->
-                        <div class="relative dropdown-container">
-                            <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">2. Select Country</label>
-                            <button type="button" onclick="toggleCustomDropdown('dropdown-country')" class="w-full bg-[#1a1a24] border border-[#2a2a35] hover:border-gray-600 text-white p-3.5 rounded-xl text-left flex justify-between items-center text-sm transition-colors">
-                                <span id="label-country" class="truncate text-gray-300">-- Choose Country --</span> 
-                                <i class="fa-solid fa-chevron-down text-xs text-gray-500 ml-2"></i>
-                            </button>
-                            <div id="dropdown-country" class="custom-select-menu hidden absolute z-30 w-full mt-2 bg-[#1a1a24] border border-[#2a2a35] rounded-xl shadow-2xl overflow-hidden flex-col">
-                                <div class="p-2 border-b border-[#2a2a35] bg-[#121218] flex items-center gap-2">
-                                    <i class="fa-solid fa-search text-gray-500 text-xs ml-2"></i>
-                                    <input type="text" id="search-country" onkeyup="filterCustomDropdown('search-country', 'list-country')" placeholder="Search Indonesia, USA..." class="w-full bg-transparent text-white text-sm p-1.5 outline-none">
-                                </div>
-                                <ul id="list-country" class="overflow-y-auto max-h-56 divide-y divide-[#2a2a35]/40">
-                                    <li class="p-4 text-xs text-gray-500 text-center">Loading countries...</li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <!-- 3. OPERATOR -->
-                        <div class="relative dropdown-container">
-                            <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">3. Operator (Optional)</label>
-                            <button type="button" onclick="toggleCustomDropdown('dropdown-operator')" class="w-full bg-[#1a1a24] border border-[#2a2a35] hover:border-gray-600 text-white p-3.5 rounded-xl text-left flex justify-between items-center text-sm transition-colors">
-                                <span id="label-operator" class="truncate text-white">Any Operator (Cheapest)</span> 
-                                <i class="fa-solid fa-chevron-down text-xs text-gray-500 ml-2"></i>
-                            </button>
-                            <div id="dropdown-operator" class="custom-select-menu hidden absolute z-20 w-full mt-2 bg-[#1a1a24] border border-[#2a2a35] rounded-xl shadow-2xl overflow-hidden flex-col">
-                                <ul id="list-operator" class="overflow-y-auto max-h-48 divide-y divide-[#2a2a35]/40">
-                                    <li onclick="selectOption('operator', '', 'Any Operator (Cheapest)')" class="px-4 py-3 hover:bg-[#2a2a35] cursor-pointer text-sm text-white">Any Operator (Cheapest)</li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <!-- PRICE INFO -->
-                        <div id="priceInfoCard" class="hidden bg-[#1a1a24] p-4 rounded-xl border border-[#2a2a35] space-y-2.5">
-                            <div class="flex justify-between items-center text-xs">
-                                <span class="text-gray-400">Available Stock</span>
-                                <span id="dispStock" class="font-mono font-bold bg-[#0d0d12] border border-[#2a2a35] px-2.5 py-1 rounded-md text-white">0</span>
-                            </div>
-                            <div class="flex justify-between items-center pt-2.5 border-t border-[#2a2a35]">
-                                <span class="text-gray-400 text-sm font-medium">Total Price</span>
-                                <span id="dispFinalPrice" class="font-mono font-bold text-brand-success text-xl">Rp 0</span>
-                            </div>
-                        </div>
-
-                        <button id="btnOrderNokos" onclick="executeOrderNokos()" class="smscode-btn w-full py-3.5 rounded-xl font-bold text-sm flex justify-center items-center gap-2">
-                            <span>Place Order</span> <i class="fa-solid fa-arrow-right"></i>
-                        </button>
-                    </div>
+                <!-- State Diterima -->
+                <div class="otp-received hidden" id="received-1">
+                  <span class="otp-code" id="code-1">--- ---</span>
+                  <button class="btn-copy-otp" onclick="copyText(this, document.getElementById('code-1').innerText)">Salin OTP</button>
                 </div>
 
-                <!-- ACTIVE ORDERS -->
-                <div class="lg:col-span-7">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-lg font-bold flex items-center gap-2">Active Numbers</h3>
-                        <button onclick="pollActiveOrders()" class="text-xs bg-[#16161f] border border-[#2a2a35] hover:border-gray-500 text-gray-300 hover:text-white px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5">
-                            <i class="fa-solid fa-rotate-right"></i> Refresh
-                        </button>
-                    </div>
-                    <div id="activeOrdersContainer" class="space-y-3 max-h-[600px] overflow-y-auto pr-1"></div>
+                <!-- Tombol Cancel -->
+                <div class="otp-actions">
+                  <button class="btn-cancel" id="cancel-btn-1" disabled>Batal (Tunggu 05:00)</button>
                 </div>
+              </div>
             </div>
+
+            <!-- Nomor 2 -->
+            <div class="number-item">
+              <div class="num-header">
+                <div class="num-left">
+                  <div class="num-flag">🇺🇸</div>
+                  <div class="num-detail">
+                    <b>+1 (415) 555-0192</b>
+                    <span>Telegram · <span class="badge-permanent">Permanen</span></span>
+                  </div>
+                </div>
+                <div class="num-right">
+                  <button class="icon-btn" title="Salin Nomor" onclick="copyText(this, '+14155550192')">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Area OTP -->
+              <div class="otp-area">
+                <div class="otp-waiting" id="waiting-2">
+                  <span class="status-text"><span class="dot-pulse"></span> Menunggu OTP...</span>
+                  <div class="timer-box" id="timer-2">20:00</div>
+                </div>
+                
+                <div class="otp-received hidden" id="received-2">
+                  <span class="otp-code" id="code-2">--- ---</span>
+                  <button class="btn-copy-otp" onclick="copyText(this, document.getElementById('code-2').innerText)">Salin OTP</button>
+                </div>
+
+                <div class="otp-actions">
+                  <button class="btn-cancel" id="cancel-btn-2" disabled>Batal (Tunggu 05:00)</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
         </div>
+      </div>
 
-        <!-- TRANSACTIONS VIEW -->
-        <div id="view-transactions" class="hidden w-full max-w-4xl mx-auto">
-            <div class="flex justify-between items-center mb-6">
-                <div><h1 class="text-2xl sm:text-3xl font-extrabold">Transactions History</h1><p class="text-sm text-gray-400 mt-1">Completed and canceled orders.</p></div>
-                <button onclick="switchView('dashboard')" class="text-xs bg-[#16161f] border border-[#2a2a35] px-3 py-2 rounded-lg text-gray-300 hover:text-white">← Back</button>
-            </div>
-            <div class="smscode-card p-5 sm:p-6"><div id="historyOrdersContainer" class="space-y-3"></div></div>
-        </div>
+    </div>
 
-        <!-- SUPPORT VIEW -->
-        <div id="view-support" class="hidden w-full max-w-2xl mx-auto">
-            <div class="flex justify-between items-center mb-6">
-                <div><h1 class="text-2xl sm:text-3xl font-extrabold">Support Center</h1><p class="text-sm text-gray-400 mt-1">Submit a ticket for topup or help.</p></div>
-                <button onclick="switchView('dashboard')" class="text-xs bg-[#16161f] border border-[#2a2a35] px-3 py-2 rounded-lg text-gray-300 hover:text-white">← Back</button>
-            </div>
-            <div class="smscode-card p-6 space-y-4">
-                <input type="text" id="ticketSubject" placeholder="Subject" class="smscode-input w-full p-3.5 text-sm">
-                <textarea id="ticketMessage" rows="4" placeholder="Message..." class="smscode-input w-full p-3.5 text-sm"></textarea>
-                <button onclick="submitTicket()" class="smscode-btn px-6 py-3.5 rounded-xl font-bold text-sm w-full sm:w-auto">Submit Ticket</button>
-            </div>
-            <div id="myTicketsContainer" class="mt-8 space-y-3"></div>
-        </div>
+  </main>
+</div>
 
-        <!-- ACCOUNT VIEW -->
-        <div id="view-account" class="hidden w-full max-w-md mx-auto mt-6">
-            <div class="flex justify-between items-center mb-6"><h1 class="text-2xl font-extrabold">Account Settings</h1><button onclick="switchView('dashboard')" class="text-xs bg-[#16161f] border border-[#2a2a35] px-3 py-2 rounded-lg text-gray-300 hover:text-white">← Back</button></div>
-            <div class="smscode-card p-6 sm:p-8 space-y-5">
-                <div class="p-4 bg-[#1a1a24] rounded-xl border border-[#2a2a35]"><p class="text-xs text-gray-400">Logged in as</p><p class="font-semibold text-white mt-0.5" id="accEmailDisplay">user@email.com</p></div>
-                <input type="password" id="newPassword" placeholder="New Password (min 6 chars)" class="smscode-input w-full p-3.5 text-sm">
-                <button onclick="changePassword()" class="smscode-btn w-full py-3.5 rounded-xl font-bold text-sm">Update Password</button>
-            </div>
-        </div>
+<script>
+  // ==========================================
+  // 1. SIDEBAR MOBILE TOGGLE
+  // ==========================================
+  const menuToggle = document.getElementById('menuToggle');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
 
-        <!-- FAQ VIEW -->
-        <div id="view-faq" class="hidden w-full max-w-3xl mx-auto mt-6">
-            <div class="flex justify-between items-center mb-6"><h1 class="text-2xl sm:text-3xl font-extrabold">FAQ</h1><button onclick="switchView('dashboard')" class="text-xs bg-[#16161f] border border-[#2a2a35] px-3 py-2 rounded-lg text-gray-300 hover:text-white">← Back</button></div>
-            <div class="space-y-4">
-                <div class="smscode-card p-5"><h4 class="font-bold text-base text-white mb-2">Bagaimana cara refund?</h4><p class="text-gray-400 text-sm">Tekan tombol Cancel pada nomor aktif, saldo otomatis kembali 100%.</p></div>
-            </div>
-        </div>
+  function toggleSidebar() {
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('open');
+  }
 
-    </main>
+  if(menuToggle) menuToggle.addEventListener('click', toggleSidebar);
+  if(overlay) overlay.addEventListener('click', toggleSidebar);
 
-    <script>
-        const BACKEND_URL = "https://reyxcode-backend-production.up.railway.app"; 
+  // ==========================================
+  // 2. FITUR COPY TEXT
+  // ==========================================
+  function copyText(btn, text) {
+    navigator.clipboard.writeText(text).then(() => {
+      const originalText = btn.innerHTML;
+      btn.innerHTML = 'Tersalin!';
+      btn.style.color = '#fff';
+      btn.style.borderColor = 'var(--accent-2)';
+      
+      setTimeout(() => {
+        btn.innerHTML = originalText;
+        btn.style.color = '';
+        btn.style.borderColor = '';
+      }, 2000);
+    });
+  }
+
+  // ==========================================
+  // 3. LOGIKA OTP & TIMER (20 MENIT & CANCEL 5 MENIT)
+  // ==========================================
+  
+  // Fungsi utama untuk menjalankan timer per pesanan
+  function startOrderTimer(orderId, waitSecondsForOtp) {
+    let timeLeft = 20 * 60; // Total 20 Menit (1200 detik)
+    let elapsed = 0;
+    
+    const timerEl = document.getElementById(`timer-${orderId}`);
+    const cancelBtn = document.getElementById(`cancel-btn-${orderId}`);
+    const waitingEl = document.getElementById(`waiting-${orderId}`);
+    const receivedEl = document.getElementById(`received-${orderId}`);
+    const codeEl = document.getElementById(`code-${orderId}`);
+
+    // Simulasi OTP masuk setelah beberapa detik (contoh: 8 detik)
+    setTimeout(() => {
+      if (timeLeft > 0) {
+        // Sembunyikan waiting, munculkan received
+        waitingEl.classList.add('hidden');
+        receivedEl.classList.remove('hidden');
         
-        const firebaseConfig = {
-            apiKey: "AIzaSyBbW70TerXmSJcPgc7Lsj4Mjd35DDrPM0I",
-            authDomain: "reystore-777b5.firebaseapp.com",
-            databaseURL: "https://reystore-777b5-default-rtdb.firebaseio.com",
-            projectId: "reystore-777b5",
-            storageBucket: "reystore-777b5.firebasestorage.app",
-            messagingSenderId: "1075601006300",
-            appId: "1:1075601006300:web:2e82a477211dfdce9c5e19"
-        };
-        firebase.initializeApp(firebaseConfig);
-        const auth = firebase.auth();
-        const db = firebase.database();
+        // Generate kode OTP acak 6 digit (format xxx xxx)
+        const randomCode = Math.floor(100000 + Math.random() * 900000).toString();
+        const formattedCode = randomCode.slice(0,3) + ' ' + randomCode.slice(3);
+        codeEl.innerText = formattedCode;
+        
+        // Matikan timer karena OTP sudah masuk
+        clearInterval(timerInterval);
+        cancelBtn.innerText = "Selesai";
+        cancelBtn.disabled = true;
+      }
+    }, waitSecondsForOtp * 1000);
 
-        let currentUserData = null;
-        let isRegisterMode = false;
-        let isCheckingAuthFlow = false;
-        let stateService = '';
-        let stateCountry = '';
-        let stateOperator = '';
-        let selectedProductTier = null;
+    // Interval Timer berjalan setiap detik
+    const timerInterval = setInterval(() => {
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        timerEl.innerText = "00:00";
+        cancelBtn.innerText = "Kedaluwarsa";
+        cancelBtn.disabled = true;
+        return;
+      }
 
-        document.addEventListener('click', (e) => {
-            if (!e.target.closest('#userMenuArea')) document.getElementById('hamburgerMenu').classList.add('hidden');
-            if (!e.target.closest('.dropdown-container')) document.querySelectorAll('.custom-select-menu').forEach(el => el.classList.add('hidden'));
-        });
+      timeLeft--;
+      elapsed++;
 
-        function toggleMenu() { document.getElementById('hamburgerMenu').classList.toggle('hidden'); }
+      // Update text timer (Format MM:SS)
+      const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+      const s = String(timeLeft % 60).padStart(2, '0');
+      timerEl.innerText = `${m}:${s}`;
 
-        function switchView(viewName) {
-            ['auth', 'dashboard', 'transactions', 'support', 'faq', 'account'].forEach(v => document.getElementById(`view-${v}`).classList.add('hidden'));
-            document.getElementById(`view-${viewName}`).classList.remove('hidden');
-            document.getElementById('hamburgerMenu').classList.add('hidden');
-            if(viewName === 'support') loadMyTickets();
-        }
+      // Logika Cancel Button (Harus nunggu 5 menit / 300 detik)
+      if (elapsed >= 300) {
+        cancelBtn.disabled = false;
+        cancelBtn.classList.add('active');
+        cancelBtn.innerText = "Batalkan Pesanan";
+      } else {
+        // Tampilkan sisa waktu tunggu untuk cancel
+        const waitM = String(Math.floor((300 - elapsed) / 60)).padStart(2, '0');
+        const waitS = String((300 - elapsed) % 60).padStart(2, '0');
+        cancelBtn.innerText = `Batal (Tunggu ${waitM}:${waitS})`;
+      }
 
-        function loadUserSession(user) {
-            db.ref(`users/${user.uid}`).on('value', snap => {
-                currentUserData = snap.val();
-                if (currentUserData) {
-                    currentUserData.uid = user.uid;
-                    if (currentUserData.banned) { 
-                        Swal.fire({icon: 'error', title: 'BANNED', text: 'Akun Anda telah diblokir oleh Admin.', background: '#16161f', color: '#fff'});
-                        auth.signOut(); 
-                        return; 
-                    }
-                    if (currentUserData.role === 'admin' && !window.location.href.includes('user.html?force=true')) {
-                        window.location.replace("admin.html");
-                        return;
-                    }
+    }, 1000);
+  }
 
-                    // Cek verifikasi email khusus akun email/password biasa
-                    const isGoogleUser = user.providerData.some(p => p.providerId === 'google.com');
-                    if (currentUserData.role !== 'admin' && !isGoogleUser && !user.emailVerified) {
-                        auth.signOut();
-                        return;
-                    }
+  // Jalankan simulasi untuk 2 nomor yang ada di HTML
+  // Parameter kedua adalah simulasi waktu OTP masuk (dalam detik)
+  startOrderTimer(1, 8);  // Nomor 1: OTP masuk setelah 8 detik
+  startOrderTimer(2, 15); // Nomor 2: OTP masuk setelah 15 detik
 
-                    document.getElementById('userMenuArea').classList.remove('hidden');
-                    const formattedSaldo = `Rp ${(currentUserData.balance || 0).toLocaleString('id-ID')}`;
-                    document.getElementById('menuSaldo').innerText = formattedSaldo;
-                    document.getElementById('navSaldo').innerText = formattedSaldo;
-                    document.getElementById('dispSaldoStat').innerText = formattedSaldo;
-                    document.getElementById('welcomeUsername').innerText = (currentUserData.username || 'User') + ' 👋';
-                    document.getElementById('accEmailDisplay').innerText = currentUserData.email;
-                    
-                    if(!document.getElementById('view-auth').classList.contains('hidden')) {
-                        switchView('dashboard');
-                        fetchKatalogData();
-                    }
-                    pollActiveOrders();
-                }
-            });
-        }
+</script>
 
-        document.addEventListener("DOMContentLoaded", () => {
-            if (window.location.hash === '#register') toggleAuthMode(true);
-            auth.onAuthStateChanged(user => {
-                if (isCheckingAuthFlow) return;
-                if (user) {
-                    loadUserSession(user);
-                } else { 
-                    document.getElementById('userMenuArea').classList.add('hidden'); 
-                    switchView('auth'); 
-                }
-            });
-        });
-
-        function toggleAuthMode(forceReg) {
-            isRegisterMode = (typeof forceReg === 'boolean') ? forceReg : !isRegisterMode;
-            document.getElementById('authTitle').innerText = isRegisterMode ? "Create an Account" : "Sign In to Dashboard";
-            document.getElementById('authSubtitle').innerText = isRegisterMode ? "Create a new account to start ordering." : "Manage your virtual numbers & OTPs.";
-            document.getElementById('userField').classList.toggle('hidden', !isRegisterMode);
-            document.getElementById('forgotPassLink').classList.toggle('hidden', isRegisterMode);
-            document.getElementById('btnAuth').innerText = isRegisterMode ? "Create Account" : "Continue";
-            document.getElementById('authToggleText').innerText = isRegisterMode ? "Already have an account?" : "Don't have an account?";
-            document.getElementById('authToggleBtn').innerText = isRegisterMode ? "Sign In" : "Sign Up";
-        }
-
-        /* ================= LOGIN VIA GOOGLE ================= */
-        async function handleGoogleLogin() {
-            const btn = document.getElementById('btnGoogleAuth');
-            const originalHTML = btn.innerHTML;
-            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Connecting to Google...';
-            btn.disabled = true;
-            isCheckingAuthFlow = true;
-
-            try {
-                const provider = new firebase.auth.GoogleAuthProvider();
-                const result = await auth.signInWithPopup(provider);
-                const user = result.user;
-
-                // Cek apakah user Google ini sudah punya data di Realtime Database
-                const userSnap = await db.ref(`users/${user.uid}`).once('value');
-                if (!userSnap.exists()) {
-                    const cleanUsername = (user.displayName || user.email.split('@')[0]).replace(/[^a-zA-Z0-9_ ]/g, '').trim() || 'User';
-                    await db.ref(`users/${user.uid}`).set({
-                        username: cleanUsername,
-                        email: user.email,
-                        role: 'user',
-                        balance: 0,
-                        created_at: new Date().toISOString()
-                    });
-                }
-
-                isCheckingAuthFlow = false;
-                loadUserSession(user);
-            } catch (err) {
-                isCheckingAuthFlow = false;
-                if (err.code !== 'auth/popup-closed-by-user') {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Google Login Gagal',
-                        text: err.message,
-                        background: '#16161f',
-                        color: '#fff',
-                        confirmButtonColor: '#ff4d4d'
-                    });
-                }
-            } finally {
-                btn.innerHTML = originalHTML;
-                btn.disabled = false;
-            }
-        }
-
-        /* ================= EMAIL / PASSWORD AUTH ================= */
-        async function handleAuthSubmit(e) {
-            e.preventDefault();
-            const email = document.getElementById('authEmail').value.trim();
-            const pass = document.getElementById('authPass').value.trim();
-            const username = document.getElementById('regUser').value.trim();
-            const btn = document.getElementById('btnAuth');
-
-            if (isRegisterMode && !username) {
-                return Swal.fire({icon: 'warning', text: 'Masukkan Username terlebih dahulu!', background: '#16161f', color: '#fff', confirmButtonColor: '#ff4d4d'});
-            }
-
-            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Processing...';
-            btn.disabled = true;
-            isCheckingAuthFlow = true;
-
-            try {
-                if (isRegisterMode) {
-                    const cred = await auth.createUserWithEmailAndPassword(email, pass);
-                    await db.ref(`users/${cred.user.uid}`).set({ 
-                        username, 
-                        email, 
-                        role: 'user', 
-                        balance: 0, 
-                        created_at: new Date().toISOString() 
-                    });
-                    
-                    try {
-                        await cred.user.sendEmailVerification();
-                    } catch (mailErr) {
-                        console.warn('Email verification notice:', mailErr);
-                    }
-
-                    await auth.signOut();
-                    toggleAuthMode(false);
-                    
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Pendaftaran Berhasil!',
-                        text: `Link verifikasi sudah dikirim ke ${email} (cek Inbox/Spam). Silakan verifikasi email terlebih dahulu sebelum login.`,
-                        background: '#16161f',
-                        color: '#fff',
-                        confirmButtonColor: '#ff4d4d'
-                    });
-                } else { 
-                    const cred = await auth.signInWithEmailAndPassword(email, pass);
-                    const roleSnap = await db.ref(`users/${cred.user.uid}/role`).once('value');
-                    const role = roleSnap.val();
-
-                    if (role !== 'admin' && !cred.user.emailVerified) {
-                        const alertRes = await Swal.fire({
-                            icon: 'warning',
-                            title: 'Email Belum Diverifikasi',
-                            text: 'Akun kamu belum diverifikasi. Silakan klik link verifikasi di Inbox/Spam email kamu terlebih dahulu sebelum login.',
-                            showCancelButton: true,
-                            confirmButtonText: 'OK',
-                            cancelButtonText: 'Kirim Ulang Link',
-                            confirmButtonColor: '#ff4d4d',
-                            cancelButtonColor: '#2a2a35',
-                            background: '#16161f',
-                            color: '#fff'
-                        });
-
-                        if (alertRes.dismiss === Swal.DismissReason.cancel) {
-                            await cred.user.sendEmailVerification();
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Link Baru Terkirim!',
-                                text: `Kode verifikasi sesi baru telah dikirim ke ${email}.`,
-                                background: '#16161f',
-                                color: '#fff',
-                                confirmButtonColor: '#ff4d4d'
-                            });
-                        }
-                        await auth.signOut();
-                    } else {
-                        isCheckingAuthFlow = false;
-                        loadUserSession(cred.user);
-                    }
-                }
-            } catch (err) { 
-                Swal.fire({icon: 'error', text: err.message, background: '#16161f', color: '#fff', confirmButtonColor: '#ff4d4d'}); 
-            } finally {
-                isCheckingAuthFlow = false;
-                btn.innerText = isRegisterMode ? "Create Account" : "Continue";
-                btn.disabled = false;
-            }
-        }
-
-        async function handleForgotPassword() {
-            const { value: email } = await Swal.fire({
-                title: 'Reset Password',
-                input: 'email',
-                inputLabel: 'Masukkan email akun kamu',
-                inputPlaceholder: 'name@example.com',
-                background: '#16161f',
-                color: '#fff',
-                confirmButtonColor: '#ff4d4d',
-                showCancelButton: true
-            });
-
-            if (email) {
-                try {
-                    await auth.sendPasswordResetEmail(email);
-                    Swal.fire({ icon: 'success', title: 'Email Terkirim!', text: 'Cek Inbox atau Spam email kamu untuk membuat password baru.', background: '#16161f', color: '#fff', confirmButtonColor: '#ff4d4d' });
-                } catch (err) {
-                    Swal.fire({ icon: 'error', text: err.message, background: '#16161f', color: '#fff', confirmButtonColor: '#ff4d4d' });
-                }
-            }
-        }
-
-        function toggleCustomDropdown(id) {
-            document.querySelectorAll('.custom-select-menu').forEach(el => { if(el.id !== id) el.classList.add('hidden'); });
-            const menu = document.getElementById(id);
-            menu.classList.toggle('hidden');
-            if(!menu.classList.contains('hidden')) {
-                const searchInput = menu.querySelector('input');
-                if(searchInput) { searchInput.value = ''; searchInput.focus(); filterCustomDropdown(searchInput.id, menu.querySelector('ul').id); }
-            }
-        }
-
-        function filterCustomDropdown(inputId, listId) {
-            const filter = document.getElementById(inputId).value.toLowerCase();
-            const li = document.getElementById(listId).getElementsByTagName('li');
-            for (let i = 0; i < li.length; i++) {
-                let txtValue = li[i].textContent || li[i].innerText;
-                li[i].style.display = txtValue.toLowerCase().indexOf(filter) > -1 ? "" : "none";
-            }
-        }
-
-        function selectOption(type, value, label) {
-            document.getElementById(`dropdown-${type}`).classList.add('hidden');
-            document.getElementById(`label-${type}`).innerText = label;
-            
-            if (type === 'service') stateService = value;
-            if (type === 'country') stateCountry = value;
-            if (type === 'operator') stateOperator = value;
-
-            if (type === 'service' || type === 'country') fetchOperatorsData();
-            if (type === 'operator') calculateBestPrice();
-        }
-
-        async function fetchKatalogData() {
-            try {
-                const resC = await fetch(`${BACKEND_URL}/api/countries`).then(r => r.json());
-                const resS = await fetch(`${BACKEND_URL}/api/services`).then(r => r.json());
-                if (resS.success) {
-                    document.getElementById('list-service').innerHTML = resS.data.filter(s => s.active).map(s => `
-                        <li onclick="selectOption('service', '${s.id}', '${s.name.replace(/'/g,"\\'")}')" class="px-4 py-3 hover:bg-[#2a2a35] cursor-pointer text-sm text-gray-200">${s.name}</li>
-                    `).join('');
-                }
-                if (resC.success) {
-                    document.getElementById('list-country').innerHTML = resC.data.filter(c => c.active).map(c => `
-                        <li onclick="selectOption('country', '${c.id}', '${(c.emoji||'') + ' ' + c.name.replace(/'/g,"\\'")}')" class="px-4 py-3 hover:bg-[#2a2a35] cursor-pointer text-sm text-gray-200">${c.emoji || ''} ${c.name}</li>
-                    `).join('');
-                }
-            } catch(e) {}
-        }
-
-        async function fetchOperatorsData() {
-            if (!stateCountry || !stateService) return;
-            try {
-                const res = await fetch(`${BACKEND_URL}/api/operators?country_id=${stateCountry}&platform_id=${stateService}`).then(r => r.json());
-                let htmlOp = `<li onclick="selectOption('operator', '', 'Any Operator (Cheapest)')" class="px-4 py-3 hover:bg-[#2a2a35] cursor-pointer text-sm text-white font-medium">Any Operator (Cheapest)</li>`;
-                if (res.success && res.data) {
-                    res.data.forEach(op => { if (op.operator_id !== null) htmlOp += `<li onclick="selectOption('operator', '${op.operator_id}', '${op.name || op.code}')" class="px-4 py-3 hover:bg-[#2a2a35] cursor-pointer text-sm text-gray-200">${op.name || op.code}</li>`; });
-                }
-                document.getElementById('list-operator').innerHTML = htmlOp;
-                stateOperator = ''; 
-                document.getElementById('label-operator').innerText = 'Any Operator (Cheapest)';
-                calculateBestPrice();
-            } catch(e) {}
-        }
-
-        async function calculateBestPrice() {
-            const card = document.getElementById('priceInfoCard');
-            if (!stateCountry || !stateService) return card.classList.add('hidden');
-            card.classList.remove('hidden');
-            document.getElementById('dispFinalPrice').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-sm"></i>';
-
-            let url = `${BACKEND_URL}/api/price-estimate?country_id=${stateCountry}&platform_id=${stateService}`;
-            if (stateOperator) url += `&operator_id=${stateOperator}`;
-
-            try {
-                const res = await fetch(url).then(r => r.json());
-                if (res.success) {
-                    selectedProductTier = res.data;
-                    document.getElementById('dispStock').innerText = `${res.data.available} pcs`;
-                    document.getElementById('dispFinalPrice').innerText = `Rp ${res.data.user_price.toLocaleString('id-ID')}`;
-                } else {
-                    document.getElementById('dispStock').innerText = '0 pcs';
-                    document.getElementById('dispFinalPrice').innerText = 'Out of Stock';
-                    selectedProductTier = null;
-                }
-            } catch(e) {}
-        }
-
-        async function executeOrderNokos() {
-            if (!stateService || !stateCountry || !selectedProductTier) {
-                return Swal.fire({icon: 'warning', text: 'Pilih layanan dan negara dengan benar (stok harus tersedia)!', background: '#16161f', color: '#fff'});
-            }
-
-            const btn = document.getElementById('btnOrderNokos');
-            btn.innerHTML = 'Processing...';
-            btn.disabled = true;
-
-            try {
-                const res = await fetch(`${BACKEND_URL}/api/order`, {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ 
-                        uid: currentUserData.uid, 
-                        country_id: stateCountry,
-                        platform_id: stateService,
-                        operator_id: stateOperator || null
-                    })
-                }).then(r => r.json());
-
-                if (res.success) {
-                    Swal.fire({icon: 'success', title: 'Berhasil Order!', text: res.data.order.phone_number, background: '#16161f', color: '#fff'});
-                    pollActiveOrders();
-                    calculateBestPrice();
-                } else {
-                    Swal.fire({icon: 'error', title: 'Gagal Order', text: res.error.message, background: '#16161f', color: '#fff'});
-                }
-            } catch (e) {
-                Swal.fire({icon: 'error', text: 'Koneksi server error.', background: '#16161f', color: '#fff'});
-            } finally {
-                btn.innerHTML = '<span>Place Order</span> <i class="fa-solid fa-arrow-right"></i>';
-                btn.disabled = false;
-            }
-        }
-
-        async function pollActiveOrders() {
-            if (!currentUserData) return;
-            try {
-                const snap = await db.ref('orders').orderByChild('uid').equalTo(currentUserData.uid).once('value');
-                const localOrders = snap.val() || {};
-                const activeRes = await fetch(`${BACKEND_URL}/api/orders/active`).then(r => r.json());
-                
-                const liveMap = new Map();
-                if (activeRes.success && activeRes.data) {
-                    (Array.isArray(activeRes.data) ? activeRes.data : (activeRes.data.orders || [])).forEach(o => liveMap.set(o.id, o));
-                }
-
-                const actContainer = document.getElementById('activeOrdersContainer');
-                const histContainer = document.getElementById('historyOrdersContainer');
-                actContainer.innerHTML = ''; histContainer.innerHTML = '';
-                let activeCount = 0; let histCount = 0;
-
-                Object.keys(localOrders).reverse().forEach(k => {
-                    const ord = localOrders[k];
-                    const live = liveMap.get(ord.order_id);
-                    const status = live ? live.status : ord.status;
-                    const otp = live ? live.otp_code : null;
-                    const isHistory = status === 'CANCELED' || status === 'COMPLETED';
-                    
-                    const target = isHistory ? histContainer : actContainer;
-                    target.innerHTML += `
-                        <div class="bg-[#16161f] border border-[#2a2a35] p-4 rounded-2xl flex flex-col gap-3">
-                            <div class="flex justify-between items-center">
-                                <span class="text-white font-mono font-bold text-lg">${ord.phone}</span>
-                                <span class="text-xs font-bold px-2 py-1 rounded ${status==='ACTIVE'?'bg-green-500/10 text-green-400': 'bg-red-500/10 text-red-400'}">${status}</span>
-                            </div>
-                            <div class="flex justify-between items-center text-xs text-gray-400">
-                                <span>#${ord.order_id}</span><span>Rp ${ord.cost_user.toLocaleString('id-ID')}</span>
-                            </div>
-                            ${status === 'ACTIVE' ? `
-                                <div class="bg-[#0d0d12] p-3 rounded-xl border border-[#2a2a35] flex justify-between items-center">
-                                    <div class="font-mono text-sm ${otp ? 'text-green-400 font-bold text-lg' : 'text-gray-500 animate-pulse'}">${otp || 'Waiting for SMS...'}</div>
-                                    <button onclick="cancelOrder(${ord.order_id})" class="text-xs text-red-400 bg-red-400/10 px-3 py-1.5 rounded-lg">Cancel</button>
-                                </div>
-                            ` : (otp ? `<div class="bg-[#0d0d12] p-3 rounded-xl text-green-400 font-mono font-bold text-center">${otp}</div>` : '')}
-                        </div>
-                    `;
-                    if (isHistory) histCount++; else activeCount++;
-                });
-
-                document.getElementById('dispActiveCount').innerText = activeCount;
-                if(activeCount === 0) actContainer.innerHTML = `<div class="smscode-card p-10 text-center text-gray-500 text-sm">Belum ada orderan aktif.</div>`;
-                if(histCount === 0) histContainer.innerHTML = `<div class="p-10 text-center text-gray-500 text-sm">Belum ada riwayat transaksi.</div>`;
-            } catch(e) {}
-        }
-
-        async function cancelOrder(id) {
-            Swal.fire({title: 'Batalkan Order?', text: 'Saldo dikembalikan 100%.', background: '#16161f', color: '#fff', showCancelButton: true, confirmButtonColor: '#ff4d4d'}).then(async (res) => {
-                if(res.isConfirmed) {
-                    await fetch(`${BACKEND_URL}/api/order/cancel`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order_id: id, uid: currentUserData.uid }) });
-                    pollActiveOrders();
-                }
-            });
-        }
-
-        function submitTicket() {
-            const subj = document.getElementById('ticketSubject').value.trim();
-            const msg = document.getElementById('ticketMessage').value.trim();
-            if(!subj || !msg) return Swal.fire({icon:'error', text:'Isi subjek dan pesan!', background:'#16161f', color:'#fff'});
-            db.ref('tickets').push({ uid: currentUserData.uid, email: currentUserData.email, subject: subj, message: msg, status: 'open', timestamp: new Date().toISOString() }).then(() => {
-                Swal.fire({icon:'success', text:'Tiket terkirim!', background:'#16161f', color:'#fff'});
-                document.getElementById('ticketSubject').value = ''; document.getElementById('ticketMessage').value = '';
-                loadMyTickets();
-            });
-        }
-
-        function loadMyTickets() {
-            db.ref('tickets').orderByChild('uid').equalTo(currentUserData.uid).on('value', snap => {
-                const tkts = snap.val() || {};
-                const container = document.getElementById('myTicketsContainer');
-                container.innerHTML = '';
-                Object.keys(tkts).reverse().forEach(k => {
-                    const t = tkts[k];
-                    container.innerHTML += `<div class="smscode-card p-4"><h4 class="font-bold text-white text-sm">${t.subject} (${t.status})</h4><p class="text-xs text-gray-400 mt-1">${t.message}</p></div>`;
-                });
-            });
-        }
-
-        function changePassword() {
-            const newPass = document.getElementById('newPassword').value;
-            if(newPass.length < 6) return Swal.fire({icon:'error', text:'Minimal 6 karakter!', background:'#16161f', color:'#fff'});
-            auth.currentUser.updatePassword(newPass).then(() => {
-                Swal.fire({icon:'success', text:'Password diubah!', background:'#16161f', color:'#fff'});
-                document.getElementById('newPassword').value = '';
-            }).catch(() => Swal.fire({icon:'error', text:'Silakan re-login dulu sebelum ganti password.', background:'#16161f', color:'#fff'}));
-        }
-    </script>
 </body>
 </html>
