@@ -180,6 +180,10 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   max-width: 100%;
 }
 
+.main-content.no-sidebar {
+  margin-left: 0;
+}
+
 .topbar-mobile {
   display: none;
   align-items: center;
@@ -342,8 +346,10 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 @media (max-width: 768px) {
   .app-container { flex-direction: column; }
   .sidebar {
+    width: 240px;
     transform: translateX(-100%);
     box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+    z-index: 100;
   }
   .sidebar.open { transform: translateX(0); }
   .main-content {
@@ -352,11 +358,20 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   }
   .topbar-mobile { display: flex; }
   .sidebar-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
-    backdrop-filter: blur(4px); z-index: 90;
-    opacity: 0; visibility: hidden; pointer-events: none; transition: all 0.3s;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 90;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
   }
-  .sidebar-overlay.open { opacity: 1; visibility: visible; pointer-events: auto; }
+  .sidebar-overlay.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
   .stats-grid { grid-template-columns: 1fr; }
   .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
 }
@@ -371,7 +386,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <div class="app-container">
 
   <!-- ===================== SIDEBAR ===================== -->
-  <aside class="sidebar" id="sidebar">
+  <aside class="sidebar" id="sidebar" style="display:none;">
     <a href="javascript:void(0)" onclick="switchView('dashboard')" class="logo">
       <span class="logo-mark">◈</span>
       <span>zyxz</span>otp
@@ -416,10 +431,10 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   </aside>
 
   <!-- ===================== MAIN CONTENT ===================== -->
-  <main class="main-content">
+  <main class="main-content no-sidebar" id="mainContent">
     
     <!-- Topbar Mobile -->
-    <div class="topbar-mobile">
+    <div class="topbar-mobile" id="topbarMobile" style="display:none;">
       <button type="button" class="btn btn-ghost" onclick="toggleSidebar()" style="width: 40px; height: 40px; padding:0;">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
       </button>
@@ -430,7 +445,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     </div>
 
     <!-- 1. AUTH VIEW -->
-    <div id="view-auth" class="w-full flex items-center justify-center">
+    <div id="view-auth" style="display:flex;" class="w-full items-center justify-center">
       <div class="auth-box">
         <div class="text-center mb-8">
           <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-white font-bold text-xl mb-4 shadow-lg shadow-blue-500/30" style="background:var(--grad)">Z</div>
@@ -728,11 +743,53 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   });
 
   function toggleSidebar() {
+    if (!currentUserData) return;
     document.getElementById('sidebar').classList.toggle('open');
     document.getElementById('sidebarOverlay').classList.toggle('open');
   }
 
+  function syncNavVisibility(isLoggedIn) {
+    const sidebarEl = document.getElementById('sidebar');
+    const overlayEl = document.getElementById('sidebarOverlay');
+    const mobileTopbarEl = document.getElementById('topbarMobile');
+    const mainContentEl = document.getElementById('mainContent');
+
+    if (!isLoggedIn) {
+      if (sidebarEl) {
+        sidebarEl.classList.remove('open');
+        sidebarEl.style.display = 'none';
+      }
+      if (overlayEl) {
+        overlayEl.classList.remove('open');
+        overlayEl.style.display = 'none';
+      }
+      if (mobileTopbarEl) {
+        mobileTopbarEl.style.display = 'none';
+      }
+      if (mainContentEl) {
+        mainContentEl.classList.add('no-sidebar');
+      }
+    } else {
+      if (sidebarEl) {
+        sidebarEl.style.display = 'flex';
+      }
+      if (overlayEl) {
+        overlayEl.style.display = 'block';
+      }
+      if (mobileTopbarEl) {
+        mobileTopbarEl.style.display = '';
+      }
+      if (mainContentEl) {
+        mainContentEl.classList.remove('no-sidebar');
+      }
+    }
+  }
+
   function switchView(viewName) {
+      if (viewName !== 'auth' && !currentUserData) {
+          viewName = 'auth';
+      }
+
       ['auth', 'dashboard', 'transactions', 'support', 'faq', 'account'].forEach(v => {
           const el = document.getElementById(`view-${v}`);
           if (el) el.style.display = 'none';
@@ -740,23 +797,28 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       const target = document.getElementById(`view-${viewName}`);
       if (target) target.style.display = 'flex';
 
+      syncNavVisibility(Boolean(currentUserData) && viewName !== 'auth');
+
       document.querySelectorAll('.nav-menu .nav-item').forEach(item => item.classList.remove('active'));
       const activeNav = document.getElementById(`nav-${viewName}`);
       if (activeNav) activeNav.classList.add('active');
 
-      document.getElementById('sidebar').classList.remove('open');
-      document.getElementById('sidebarOverlay').classList.remove('open');
-      
-      if (viewName === 'support') loadMyTickets();
+      const sidebarEl = document.getElementById('sidebar');
+      const overlayEl = document.getElementById('sidebarOverlay');
+      if (sidebarEl) sidebarEl.classList.remove('open');
+      if (overlayEl) overlayEl.classList.remove('open');
+
+      if (viewName === 'support' && currentUserData) loadMyTickets();
   }
 
   function loadUserSession(user) {
       db.ref(`users/${user.uid}`).on('value', snap => {
-          currentUserData = snap.val();
-          if (currentUserData) {
-              currentUserData.uid = user.uid;
+          const userVal = snap.val();
+          if (userVal) {
+              currentUserData = { ...userVal, uid: user.uid };
               if (currentUserData.banned) { 
                   Swal.fire({icon: 'error', title: 'BANNED', text: 'Akun Anda telah diblokir oleh Admin.', background: '#081020', color: '#fff'});
+                  currentUserData = null;
                   auth.signOut(); 
                   return; 
               }
@@ -767,6 +829,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
               const isGoogleUser = user.providerData.some(p => p.providerId === 'google.com');
               if (currentUserData.role !== 'admin' && !isGoogleUser && !user.emailVerified) {
+                  currentUserData = null;
                   auth.signOut();
                   return;
               }
@@ -786,6 +849,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
               if (document.getElementById('view-auth').style.display !== 'none') {
                   switchView('dashboard');
                   fetchKatalogData();
+              } else {
+                  syncNavVisibility(true);
               }
               pollActiveOrders();
           }
@@ -801,6 +866,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           if (user) {
               loadUserSession(user);
           } else { 
+              currentUserData = null;
               document.getElementById('sidebarFooterUser').style.display = 'none';
               switchView('auth'); 
           }
