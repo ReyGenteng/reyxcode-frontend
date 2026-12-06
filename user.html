@@ -85,7 +85,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   display: flex;
   flex-direction: column;
   padding: 24px 16px;
-  z-index: 1000;
+  z-index: 100;
   transition: transform 0.3s ease;
 }
 
@@ -189,8 +189,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   align-items: center;
   justify-content: space-between;
   margin-bottom: 10px;
-  position: relative;
-  z-index: 900;
 }
 
 .page-header {
@@ -340,12 +338,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   overflow: hidden;
 }
 
-/* OVERLAY FIX */
+/* SAFE OVERLAY */
 .sidebar-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.6);
-  z-index: 950;
+  background: rgba(0,0,0,0.45);
+  z-index: 90;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -369,6 +367,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     width: 240px;
     transform: translateX(-100%);
     box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+    z-index: 100;
   }
   .sidebar.open { transform: translateX(0); }
   .main-content {
@@ -789,9 +788,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   });
 
   function toggleSidebar() {
-    if (!currentUserData) return;
-    document.getElementById('sidebar').classList.toggle('open');
-    document.getElementById('sidebarOverlay').classList.toggle('open');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    if (!sidebar || !overlay) return;
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('open');
   }
 
   function syncNavVisibility(isLoggedIn) {
@@ -807,7 +808,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       }
       if (overlayEl) {
         overlayEl.classList.remove('open');
-        overlayEl.style.display = 'none';
       }
       if (mobileTopbarEl) {
         mobileTopbarEl.style.display = 'none';
@@ -819,11 +819,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       if (sidebarEl) {
         sidebarEl.style.display = 'flex';
       }
-      if (overlayEl) {
-        overlayEl.style.display = 'block';
-      }
       if (mobileTopbarEl) {
-        mobileTopbarEl.style.display = '';
+        mobileTopbarEl.style.display = 'flex';
       }
       if (mainContentEl) {
         mainContentEl.classList.remove('no-sidebar');
@@ -1346,14 +1343,13 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           uid: currentUserData.uid,
           username: currentUserData.username || 'User',
           amount: amount,
-          status: 'pending', // pending, approved, rejected
-          qris_link: '',     // Diisi oleh admin nanti lewat panel admin
+          status: 'pending',
+          qris_link: '',
           created_at: new Date().toISOString()
       };
 
       await depositRef.set(depositData);
 
-      // Buat pesan awal otomatis di chat deposit
       await db.ref(`deposit_chats/${depositId}`).push({
           sender: 'system',
           message: `Permintaan deposit sebesar Rp ${amount.toLocaleString('id-ID')} telah dibuat. Silakan tunggu admin mengirimkan QRIS dan nominal pembayaran.`,
@@ -1395,7 +1391,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
                           </div>
                       ` : '<div class="text-xs text-gray-500 italic">Menunggu admin mengirimkan QRIS...</div>'}
 
-                      <!-- Kotak Chat -->
                       <div class="border-t border-white/10 pt-3">
                           <div class="text-xs font-semibold text-gray-400 mb-2">Pusat Pesan / Chat Admin:</div>
                           <div id="chat-messages-${dep.deposit_id}" class="max-h-40 overflow-y-auto space-y-2 mb-3 p-2 bg-black/30 rounded-lg text-xs">
@@ -1459,7 +1454,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       const msg = document.getElementById('ticketMessage').value.trim();
       if (!subj || !msg) return Swal.fire({icon:'error', text:'Isi subjek dan pesan!', background:'#081020', color:'#fff'});
       db.ref('tickets').push({ uid: currentUserData.uid, email: currentUserData.email, subject: subj, message: msg, status: 'open', timestamp: new Date().toISOString() }).then(() => {
-          Swal.fire({icon:'success', text:'Tiket terkirim!', background:'#081020', color:#fff'});
+          Swal.fire({icon:'success', text:'Tiket terkirim!', background:'#081020', color:'#fff'});
           document.getElementById('ticketSubject').value = ''; document.getElementById('ticketMessage').value = '';
           loadMyTickets();
       });
