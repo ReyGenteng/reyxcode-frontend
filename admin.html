@@ -30,10 +30,32 @@
         </div>
     </nav>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 w-full">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 w-full space-y-6">
+        <!-- Ringkasan Statistik -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-[#16161f] border border-[#2a2a35] rounded-xl p-5">
+                <div class="text-xs text-gray-400 uppercase font-semibold mb-1">Total Order Seluruh Customer</div>
+                <div id="statTotalOrders" class="text-2xl font-extrabold text-white font-mono">0</div>
+                <div class="text-xs text-gray-500 mt-1">Semua pesanan tercatat</div>
+            </div>
+            <div class="bg-[#16161f] border border-[#2a2a35] rounded-xl p-5">
+                <div class="text-xs text-gray-400 uppercase font-semibold mb-1">Order Aktif / OTP</div>
+                <div id="statActiveOrders" class="text-2xl font-extrabold text-emerald-400 font-mono">0</div>
+                <div class="text-xs text-gray-500 mt-1">Sedang berjalan</div>
+            </div>
+            <div class="bg-[#16161f] border border-[#2a2a35] rounded-xl p-5">
+                <div class="text-xs text-gray-400 uppercase font-semibold mb-1">Deposit Pending</div>
+                <div id="statPendingDeposits" class="text-2xl font-extrabold text-amber-400 font-mono">0</div>
+                <div class="text-xs text-gray-500 mt-1">Menunggu konfirmasi/QRIS</div>
+            </div>
+        </div>
+
         <!-- Tabs -->
-        <div class="flex gap-4 border-b border-brand-border mb-6">
+        <div class="flex flex-wrap gap-2 sm:gap-4 border-b border-brand-border">
             <button onclick="switchTab('users')" id="tab-users" class="px-4 py-3 font-semibold text-brand-accent border-b-2 border-brand-accent">Manage Users</button>
+            <button onclick="switchTab('deposits')" id="tab-deposits" class="px-4 py-3 font-semibold text-gray-400 hover:text-white border-b-2 border-transparent flex items-center gap-2">
+                Deposit & Chat <span id="badgePendingDep" class="text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full">0</span>
+            </button>
             <button onclick="switchTab('tickets')" id="tab-tickets" class="px-4 py-3 font-semibold text-gray-400 hover:text-white border-b-2 border-transparent">Support Tickets</button>
         </div>
 
@@ -51,6 +73,19 @@
                     </thead>
                     <tbody id="adminUserTable" class="divide-y divide-[#2a2a35]"></tbody>
                 </table>
+            </div>
+        </div>
+
+        <!-- DEPOSIT & CHAT TAB -->
+        <div id="view-deposits" class="hidden bg-[#16161f] border border-[#2a2a35] rounded-xl p-6">
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+                <div>
+                    <h2 class="text-lg font-bold">Deposit Requests & Live Chat</h2>
+                    <p class="text-xs text-gray-400">Balas chat customer berdasarkan username, kirim link QRIS, lalu setujui atau tolak deposit.</p>
+                </div>
+            </div>
+            <div id="adminDepositContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="text-center py-8 text-gray-500 text-sm col-span-full">Memuat data deposit...</div>
             </div>
         </div>
 
@@ -75,31 +110,66 @@
         const auth = firebase.auth();
         const db = firebase.database();
 
+        let usersMap = {};
+        const chatListeners = new Set();
+
         auth.onAuthStateChanged(user => {
             if (user) {
                 db.ref(`users/${user.uid}`).once('value', snap => {
                     const u = snap.val();
                     if (!u || u.role !== 'admin') window.location.replace("user.html");
-                    else { loadUsers(); loadTickets(); }
+                    else {
+                        loadUsers();
+                        loadOrderStats();
+                        loadDeposits();
+                        loadTickets();
+                    }
                 });
             } else window.location.replace("index.html");
         });
 
         function logoutAdmin() { auth.signOut().then(() => window.location.replace("index.html")); }
 
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
         function switchTab(tab) {
-            document.getElementById('view-users').classList.add('hidden');
-            document.getElementById('view-tickets').classList.add('hidden');
-            document.getElementById('tab-users').className = 'px-4 py-3 font-semibold text-gray-400 hover:text-white border-b-2 border-transparent';
-            document.getElementById('tab-tickets').className = 'px-4 py-3 font-semibold text-gray-400 hover:text-white border-b-2 border-transparent';
+            ['users', 'deposits', 'tickets'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).className = 'px-4 py-3 font-semibold text-gray-400 hover:text-white border-b-2 border-transparent flex items-center gap-2';
+            });
             
             document.getElementById(`view-${tab}`).classList.remove('hidden');
-            document.getElementById(`tab-${tab}`).className = 'px-4 py-3 font-semibold text-brand-accent border-b-2 border-brand-accent';
+            document.getElementById(`tab-${tab}`).className = 'px-4 py-3 font-semibold text-brand-accent border-b-2 border-brand-accent flex items-center gap-2';
+        }
+
+        function loadOrderStats() {
+            db.ref('orders').on('value', snap => {
+                const orders = snap.val() || {};
+                const keys = Object.keys(orders);
+                let activeCount = 0;
+
+                keys.forEach(k => {
+                    const st = String(orders[k].status || '').toUpperCase();
+                    if (st === 'ACTIVE' || st === 'PENDING' || st === 'WAITING' || st === 'OTP_RECEIVED') {
+                        activeCount++;
+                    }
+                });
+
+                document.getElementById('statTotalOrders').innerText = keys.length.toLocaleString('id-ID');
+                document.getElementById('statActiveOrders').innerText = activeCount.toLocaleString('id-ID');
+            });
         }
 
         function loadUsers() {
             db.ref('users').on('value', snap => {
                 const users = snap.val() || {};
+                usersMap = users;
                 const tbody = document.getElementById('adminUserTable');
                 tbody.innerHTML = '';
                 
@@ -109,7 +179,7 @@
                     
                     tbody.innerHTML += `
                         <tr class="hover:bg-[#1a1a24]">
-                            <td class="px-6 py-4 font-semibold">${u.username || 'User'}<br><span class="text-xs text-gray-400">${u.email}</span></td>
+                            <td class="px-6 py-4 font-semibold">${escapeHtml(u.username || 'User')}<br><span class="text-xs text-gray-400">${escapeHtml(u.email)}</span></td>
                             <td class="px-6 py-4">${statusBadge}</td>
                             <td class="px-6 py-4 font-mono text-right">Rp ${(u.balance || 0).toLocaleString('id-ID')}</td>
                             <td class="px-6 py-4 text-center space-x-2">
@@ -142,6 +212,204 @@
 
         function unbanUser(uid) { db.ref(`users/${uid}/banned`).set(null); }
 
+        function resolveUsername(dep) {
+            if (dep.username && String(dep.username).trim()) return String(dep.username).trim();
+            if (dep.uid && usersMap[dep.uid] && usersMap[dep.uid].username) return String(usersMap[dep.uid].username).trim();
+            return 'User';
+        }
+
+        function loadDeposits() {
+            db.ref('deposits').on('value', snap => {
+                const deposits = snap.val() || {};
+                const container = document.getElementById('adminDepositContainer');
+                if (!container) return;
+
+                const keys = Object.keys(deposits).reverse();
+                let pendingCount = 0;
+                keys.forEach(k => {
+                    if (String(deposits[k].status || '').toLowerCase() === 'pending') pendingCount++;
+                });
+
+                document.getElementById('statPendingDeposits').innerText = pendingCount.toLocaleString('id-ID');
+                document.getElementById('badgePendingDep').innerText = pendingCount.toLocaleString('id-ID');
+
+                if (keys.length === 0) {
+                    container.innerHTML = `<div class="text-center py-8 text-gray-500 text-sm col-span-full">Belum ada tiket deposit.</div>`;
+                    return;
+                }
+
+                container.innerHTML = '';
+                keys.forEach(k => {
+                    const dep = deposits[k];
+                    const depId = dep.deposit_id || k;
+                    const uname = resolveUsername(dep);
+                    const status = String(dep.status || 'pending').toLowerCase();
+                    const badgeClass = status === 'approved'
+                        ? 'bg-emerald-500/20 text-emerald-400'
+                        : (status === 'rejected' ? 'bg-rose-500/20 text-rose-400' : 'bg-amber-500/20 text-amber-400');
+
+                    container.innerHTML += `
+                        <div class="bg-[#111118] border border-[#2a2a35] rounded-xl p-4 flex flex-col gap-3">
+                            <div class="flex justify-between items-start gap-2 border-b border-[#2a2a35] pb-3">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-white text-base">@${escapeHtml(uname)}</span>
+                                        <span class="text-xs font-mono text-gray-500">#${escapeHtml(depId.slice(-6))}</span>
+                                    </div>
+                                    <div class="text-sm font-mono font-bold text-emerald-400 mt-0.5">Nominal: Rp ${Number(dep.amount || 0).toLocaleString('id-ID')}</div>
+                                </div>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded ${badgeClass}">${escapeHtml(status.toUpperCase())}</span>
+                            </div>
+
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="setDepositQris('${depId}', '${escapeHtml(dep.qris_link || '')}')" class="text-xs bg-[#2a2a35] hover:bg-white hover:text-black px-3 py-1.5 rounded font-semibold transition">
+                                    <i class="fa-solid fa-qrcode mr-1"></i> ${dep.qris_link ? 'Update QRIS' : 'Kirim QRIS'}
+                                </button>
+                                ${status === 'pending' ? `
+                                    <button onclick="approveDeposit('${depId}', '${dep.uid}', ${Number(dep.amount || 0)}, '${escapeHtml(uname)}')" class="text-xs bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 px-3 py-1.5 rounded font-semibold transition">
+                                        <i class="fa-solid fa-check mr-1"></i> Approve (+Saldo)
+                                    </button>
+                                    <button onclick="rejectDeposit('${depId}')" class="text-xs bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 px-3 py-1.5 rounded font-semibold transition">
+                                        <i class="fa-solid fa-xmark mr-1"></i> Reject
+                                    </button>
+                                ` : ''}
+                            </div>
+
+                            ${dep.qris_link ? `<div class="text-xs text-gray-400 truncate">QRIS aktif: <a href="${escapeHtml(dep.qris_link)}" target="_blank" class="text-blue-400 underline">${escapeHtml(dep.qris_link)}</a></div>` : ''}
+
+                            <div class="bg-[#16161f] border border-[#2a2a35] rounded-lg p-3 flex flex-col gap-2">
+                                <div class="text-xs font-semibold text-gray-400">Chat dengan <span class="text-white font-bold">${escapeHtml(uname)}</span></div>
+                                <div id="admin-chat-${depId}" class="max-h-44 overflow-y-auto space-y-2 p-2 bg-[#0d0d12] rounded-lg text-xs">
+                                    <div class="text-center text-gray-500">Memuat chat...</div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <input type="text" id="admin-chat-input-${depId}" placeholder="Balas ke ${escapeHtml(uname)}..." class="flex-1 bg-[#0d0d12] border border-[#2a2a35] rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-brand-accent" onkeypress="if(event.key === 'Enter') sendAdminDepositChat('${depId}', '${escapeHtml(uname)}')">
+                                    <button onclick="sendAdminDepositChat('${depId}', '${escapeHtml(uname)}')" class="bg-brand-accent hover:opacity-90 text-white text-xs font-semibold px-4 py-2 rounded-lg">Kirim</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    attachAdminChatListener(depId, uname);
+                });
+            });
+        }
+
+        function attachAdminChatListener(depositId, username) {
+            if (chatListeners.has(depositId)) return;
+            chatListeners.add(depositId);
+
+            db.ref(`deposit_chats/${depositId}`).on('value', snap => {
+                const msgs = snap.val() || {};
+                const box = document.getElementById(`admin-chat-${depositId}`);
+                if (!box) return;
+
+                const keys = Object.keys(msgs);
+                if (keys.length === 0) {
+                    box.innerHTML = `<div class="text-center text-gray-500">Belum ada pesan.</div>`;
+                    return;
+                }
+
+                box.innerHTML = '';
+                keys.forEach(mKey => {
+                    const m = msgs[mKey];
+                    const isAdmin = m.sender === 'admin';
+                    const isSystem = m.sender === 'system';
+                    const label = isAdmin ? 'Admin' : (isSystem ? 'System' : (m.username || username || 'User'));
+
+                    box.innerHTML += `
+                        <div class="flex flex-col ${isAdmin ? 'items-end' : 'items-start'}">
+                            <div class="max-w-[85%] px-3 py-2 rounded-xl ${isAdmin ? 'bg-brand-accent/20 border border-brand-accent/40 text-white' : (isSystem ? 'bg-gray-700/30 text-gray-300' : 'bg-[#232332] text-gray-200')}">
+                                <div class="text-[10px] font-bold opacity-75 mb-0.5">${escapeHtml(label)}</div>
+                                <div class="break-words">${escapeHtml(m.message)}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                box.scrollTop = box.scrollHeight;
+            });
+        }
+
+        async function sendAdminDepositChat(depositId, username) {
+            const input = document.getElementById(`admin-chat-input-${depositId}`);
+            const text = (input && input.value || '').trim();
+            if (!text) return;
+
+            input.value = '';
+            await db.ref(`deposit_chats/${depositId}`).push({
+                sender: 'admin',
+                username: username || 'User',
+                message: text,
+                timestamp: new Date().toISOString()
+            });
+        }
+
+        async function setDepositQris(depositId, currentLink) {
+            const { value: url } = await Swal.fire({
+                title: 'Link Gambar QRIS',
+                input: 'url',
+                inputValue: currentLink || '',
+                inputPlaceholder: 'https://example.com/qris.png',
+                background: '#16161f',
+                color: '#fff',
+                showCancelButton: true
+            });
+
+            if (url !== undefined) {
+                await db.ref(`deposits/${depositId}/qris_link`).set(url.trim());
+                if (url.trim()) {
+                    await db.ref(`deposit_chats/${depositId}`).push({
+                        sender: 'admin',
+                        message: `QRIS pembayaran telah dikirim. Silakan lakukan pembayaran sesuai nominal.`,
+                        timestamp: new Date().toISOString()
+                    });
+                }
+            }
+        }
+
+        async function approveDeposit(depositId, uid, amount, username) {
+            const res = await Swal.fire({
+                title: `Approve Deposit @${username}?`,
+                text: `Saldo user akan ditambah Rp ${Number(amount).toLocaleString('id-ID')}.`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#00e57a',
+                background: '#16161f',
+                color: '#fff'
+            });
+            if (!res.isConfirmed) return;
+
+            const depSnap = await db.ref(`deposits/${depositId}`).once('value');
+            const depData = depSnap.val();
+            if (!depData || depData.status !== 'pending') return;
+
+            await db.ref(`deposits/${depositId}/status`).set('approved');
+            await db.ref(`users/${uid}/balance`).transaction(curr => (Number(curr) || 0) + Number(amount));
+            await db.ref(`deposit_chats/${depositId}`).push({
+                sender: 'admin',
+                message: `Deposit sebesar Rp ${Number(amount).toLocaleString('id-ID')} telah disetujui dan saldo sudah masuk.`,
+                timestamp: new Date().toISOString()
+            });
+        }
+
+        async function rejectDeposit(depositId) {
+            const res = await Swal.fire({
+                title: 'Tolak Deposit?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ff4d4d',
+                background: '#16161f',
+                color: '#fff'
+            });
+            if (!res.isConfirmed) return;
+
+            await db.ref(`deposits/${depositId}/status`).set('rejected');
+            await db.ref(`deposit_chats/${depositId}`).push({
+                sender: 'admin',
+                message: `Maaf, permintaan deposit ini ditolak oleh admin.`,
+                timestamp: new Date().toISOString()
+            });
+        }
+
         function loadTickets() {
             db.ref('tickets').on('value', snap => {
                 const tickets = snap.val() || {};
@@ -150,13 +418,14 @@
                 
                 Object.keys(tickets).reverse().forEach(tid => {
                     const t = tickets[tid];
+                    const senderName = (t.uid && usersMap[t.uid] && usersMap[t.uid].username) ? usersMap[t.uid].username : (t.email || 'User');
                     container.innerHTML += `
                         <div class="bg-[#1a1a24] p-4 rounded-lg border border-[#2a2a35]">
                             <div class="flex justify-between mb-2">
-                                <h4 class="font-bold text-white">${t.subject} <span class="text-xs text-gray-500 font-normal ml-2">from: ${t.email}</span></h4>
+                                <h4 class="font-bold text-white">${escapeHtml(t.subject)} <span class="text-xs text-gray-400 font-normal ml-2">from: @${escapeHtml(senderName)}</span></h4>
                                 ${t.status === 'open' ? `<span class="bg-yellow-500/20 text-yellow-500 px-2 py-0.5 rounded text-xs">OPEN</span>` : `<span class="bg-gray-500/20 text-gray-400 px-2 py-0.5 rounded text-xs">CLOSED</span>`}
                             </div>
-                            <p class="text-sm text-gray-400 mb-3">${t.message}</p>
+                            <p class="text-sm text-gray-400 mb-3">${escapeHtml(t.message)}</p>
                             ${t.status === 'open' ? `<button onclick="closeTicket('${tid}')" class="text-xs bg-brand-accent/20 text-brand-accent px-3 py-1.5 rounded">Mark as Resolved / Close</button>` : ''}
                         </div>
                     `;
