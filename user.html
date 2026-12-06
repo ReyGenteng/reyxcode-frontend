@@ -1195,6 +1195,19 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       }
   }
 
+  function extractOtpFromOrder(source) {
+      if (!source || typeof source !== 'object') return '';
+      const direct = source.otp_code || source.otp || source.code || source.sms_code || '';
+      if (String(direct).trim()) return String(direct).trim();
+
+      const smsText = source.sms || source.text || source.message || source.last_sms || '';
+      if (String(smsText).trim()) {
+          const match = String(smsText).match(/\b(\d{4,8})\b/);
+          return match ? match[1] : String(smsText).trim();
+      }
+      return '';
+  }
+
   async function pollActiveOrders() {
       if (!currentUserData) return;
       try {
@@ -1203,8 +1216,16 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           const activeRes = await fetch(`${BACKEND_URL}/api/orders/active`).then(r => r.json());
           
           const liveMap = new Map();
-          if (activeRes.success && activeRes.data) {
-              (Array.isArray(activeRes.data) ? activeRes.data : (activeRes.data.orders || [])).forEach(o => liveMap.set(o.id, o));
+          if (activeRes && activeRes.success && activeRes.data) {
+              const rawList = Array.isArray(activeRes.data)
+                  ? activeRes.data
+                  : (activeRes.data.orders || activeRes.data.data || []);
+              rawList.forEach(o => {
+                  const keyId = o.id ?? o.order_id;
+                  if (keyId !== undefined && keyId !== null) {
+                      liveMap.set(String(keyId), o);
+                  }
+              });
           }
 
           const actContainer = document.getElementById('activeOrdersContainer');
@@ -1218,10 +1239,15 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
           for (const k of Object.keys(localOrders).reverse()) {
               const ord = localOrders[k];
-              const live = liveMap.get(ord.order_id);
+              const orderKey = String(ord.order_id ?? k);
+              const live = liveMap.get(orderKey);
               
-              let status = live ? (live.status || ord.status) : ord.status;
-              let otp = live ? (live.otp_code || live.code || live.sms || live.text || live.message || ord.otp_code) : ord.otp_code;
+              let status = (live && live.status) ? String(live.status).toUpperCase() : String(ord.status || 'ACTIVE').toUpperCase();
+              let otp = extractOtpFromOrder(live) || extractOtpFromOrder(ord);
+
+              if (otp && live && ord.otp_code !== otp) {
+                  await db.ref(`orders/${orderKey}`).update({ otp_code: otp, status: 'OTP_RECEIVED' }).catch(() => {});
+              }
               
               const createdAt = ord.created_at_timestamp || new Date(ord.created_at || now).getTime();
               const elapsedMs = now - createdAt;
@@ -1230,12 +1256,14 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
               let isExpired = remainingMs <= 0;
 
-              if (status === 'ACTIVE') {
+              if (status === 'ACTIVE' || status === 'PENDING' || status === 'WAITING') {
                   if (otp && otp.trim() !== '') {
                       status = 'OTP_RECEIVED';
                   } else if (isExpired) {
                       status = 'EXPIRED';
-                      await cancelOrderSilent(ord.order_id);
+                      await cancelOrderSilent(orderKey);
+                  } else {
+                      status = 'ACTIVE';
                   }
               }
 
@@ -1255,14 +1283,14 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
                           <span class="text-xs font-bold px-2.5 py-1 rounded ${status==='ACTIVE'?'bg-emerald-500/10 text-emerald-400':(status==='OTP_RECEIVED'?'bg-blue-500/10 text-blue-400':'bg-rose-500/10 text-rose-400')}">${status}</span>
                       </div>
                       <div class="flex justify-between items-center text-xs text-gray-400 w-full" style="display:flex; justify-content:space-between; width:100%;">
-                          <span>#${ord.order_id}</span>
+                          <span>#${orderKey}</span>
                           <span class="font-mono text-amber-400"><i class="fa-regular fa-clock"></i> Sisa Waktu: ${timeString}</span>
                       </div>
                       
                       ${status === 'ACTIVE' ? `
                           <div class="bg-black/30 p-3 rounded-xl border border-white/10 flex justify-between items-center w-full" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
                               <div class="font-mono text-sm text-gray-400 animate-pulse">Menunggu SMS / OTP...</div>
-                              <button type="button" onclick="cancelOrder(${ord.order_id})" ${!canCancel ? 'disabled title="Tombol cancel aktif setelah menit ke-5"' : ''} class="btn btn-ghost" style="padding:6px 12px; font-size:0.75rem; color:#f87171; border-color:rgba(248,113,113,0.3);">
+                              <button type="button" onclick="cancelOrder('${orderKey}')" ${!canCancel ? 'disabled title="Tombol cancel aktif setelah menit ke-15"' : ''} class="btn btn-ghost" style="padding:6px 12px; font-size:0.75rem; color:#f87171; border-color:rgba(248,113,113,0.3);">
                                   ${canCancel ? 'Cancel' : 'Cancel (Menit ke-15)'}
                               </button>
                           </div>
@@ -1275,8 +1303,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
                                   <span class="font-mono text-emerald-400 font-bold text-lg select-all bg-emerald-500/10 px-3 py-1 rounded">${otp}</span>
                               </div>
                               <div class="flex gap-2 w-full" style="display: flex; gap: 8px; width: 100%;">
-                                  <button type="button" onclick="completeOrder(${ord.order_id})" class="btn btn-primary flex-1 py-2 text-xs" style="background: #10b981; flex: 1;">Terima (Complete)</button>
-                                  <button type="button" onclick="cancelOrder(${ord.order_id})" class="btn btn-ghost py-2 text-xs text-rose-400 border-rose-500/30" style="flex: 1;">Cancel</button>
+                                  <button type="button" onclick="completeOrder('${orderKey}')" class="btn btn-primary flex-1 py-2 text-xs" style="background: #10b981; flex: 1;">Terima (Complete)</button>
+                                  <button type="button" onclick="cancelOrder('${orderKey}')" class="btn btn-ghost py-2 text-xs text-rose-400 border-rose-500/30" style="flex: 1;">Cancel</button>
                               </div>
                           </div>
                       ` : ''}
@@ -1289,7 +1317,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
                   </div>
               `;
               if (isHistory) histCount++; else activeCount++;
-          };
+          }
 
           const activeCountEl = document.getElementById('dispActiveCount');
           if (activeCountEl) activeCountEl.innerText = activeCount;
