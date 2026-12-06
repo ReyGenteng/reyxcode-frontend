@@ -1196,16 +1196,29 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   }
 
   function extractOtpFromOrder(source) {
-      if (!source || typeof source !== 'object') return '';
-      const direct = source.otp_code || source.otp || source.code || source.sms_code || '';
-      if (String(direct).trim()) return String(direct).trim();
+      if (!source || typeof source !== 'object') return { code: '', message: '' };
 
-      const smsText = source.sms || source.text || source.message || source.last_sms || '';
-      if (String(smsText).trim()) {
-          const match = String(smsText).match(/\b(\d{4,8})\b/);
-          return match ? match[1] : String(smsText).trim();
+      const rawMessage = String(source.otp_message || source.sms || source.text || source.message || source.last_sms || '').trim();
+      const directCode = String(source.otp_code || source.otp || source.code || source.sms_code || '').trim();
+
+      let extractedCode = directCode;
+      if (!extractedCode && rawMessage) {
+          const match = rawMessage.match(/\b(\d{4,8})\b/) || rawMessage.match(/(\d{4,8})/);
+          if (match) extractedCode = match[1];
       }
-      return '';
+
+      return {
+          code: extractedCode,
+          message: rawMessage
+      };
+  }
+
+  function escapeHtml(str) {
+      return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
   }
 
   async function pollActiveOrders() {
@@ -1243,10 +1256,18 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
               const live = liveMap.get(orderKey);
               
               let status = (live && live.status) ? String(live.status).toUpperCase() : String(ord.status || 'ACTIVE').toUpperCase();
-              let otp = extractOtpFromOrder(live) || extractOtpFromOrder(ord);
+              const parsedLive = extractOtpFromOrder(live);
+              const parsedLocal = extractOtpFromOrder(ord);
+              const otpCode = parsedLive.code || parsedLocal.code;
+              const otpMessage = parsedLive.message || parsedLocal.message;
+              const displayOtpValue = otpCode || otpMessage;
 
-              if (otp && live && ord.otp_code !== otp) {
-                  await db.ref(`orders/${orderKey}`).update({ otp_code: otp, status: 'OTP_RECEIVED' }).catch(() => {});
+              if (displayOtpValue && live && (ord.otp_code !== displayOtpValue || ord.otp_message !== otpMessage)) {
+                  await db.ref(`orders/${orderKey}`).update({
+                      otp_code: displayOtpValue,
+                      otp_message: otpMessage || displayOtpValue,
+                      status: status === 'COMPLETED' || status === 'CANCELED' ? status : 'OTP_RECEIVED'
+                  }).catch(() => {});
               }
               
               const createdAt = ord.created_at_timestamp || new Date(ord.created_at || now).getTime();
@@ -1256,8 +1277,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
               let isExpired = remainingMs <= 0;
 
-              if (status === 'ACTIVE' || status === 'PENDING' || status === 'WAITING') {
-                  if (otp && otp.trim() !== '') {
+              if (status === 'ACTIVE' || status === 'PENDING' || status === 'WAITING' || status === 'OTP_RECEIVED') {
+                  if (status === 'OTP_RECEIVED' || displayOtpValue) {
                       status = 'OTP_RECEIVED';
                   } else if (isExpired) {
                       status = 'EXPIRED';
@@ -1279,11 +1300,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
               target.innerHTML += `
                   <div class="number-item" style="display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:16px; border-radius:12px; background:rgba(255,255,255,.02); border:1px solid var(--border); margin-bottom:12px; width:100%;">
                       <div class="flex justify-between items-center w-full" style="display:flex; justify-content:space-between; width:100%;">
-                          <span class="text-white font-mono font-bold text-base">${ord.phone}</span>
-                          <span class="text-xs font-bold px-2.5 py-1 rounded ${status==='ACTIVE'?'bg-emerald-500/10 text-emerald-400':(status==='OTP_RECEIVED'?'bg-blue-500/10 text-blue-400':'bg-rose-500/10 text-rose-400')}">${status}</span>
+                          <span class="text-white font-mono font-bold text-base">${escapeHtml(ord.phone)}</span>
+                          <span class="text-xs font-bold px-2.5 py-1 rounded ${status==='ACTIVE'?'bg-emerald-500/10 text-emerald-400':(status==='OTP_RECEIVED'?'bg-blue-500/10 text-blue-400':'bg-rose-500/10 text-rose-400')}">${escapeHtml(status)}</span>
                       </div>
                       <div class="flex justify-between items-center text-xs text-gray-400 w-full" style="display:flex; justify-content:space-between; width:100%;">
-                          <span>#${orderKey}</span>
+                          <span>#${escapeHtml(orderKey)}</span>
                           <span class="font-mono text-amber-400"><i class="fa-regular fa-clock"></i> Sisa Waktu: ${timeString}</span>
                       </div>
                       
@@ -1298,10 +1319,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
                       ${status === 'OTP_RECEIVED' ? `
                           <div class="bg-black/30 p-3 rounded-xl border border-emerald-500/30 flex flex-col gap-3 w-full">
-                              <div class="flex justify-between items-center">
-                                  <span class="text-xs text-gray-400">Kode OTP Masuk:</span>
-                                  <span class="font-mono text-emerald-400 font-bold text-lg select-all bg-emerald-500/10 px-3 py-1 rounded">${otp}</span>
+                              <div class="flex justify-between items-center gap-2">
+                                  <span class="text-xs text-gray-400">Kode / OTP Masuk:</span>
+                                  <span class="font-mono text-emerald-400 font-bold text-lg select-all bg-emerald-500/10 px-3 py-1 rounded break-all">${escapeHtml(displayOtpValue || 'Menunggu isi OTP...')}</span>
                               </div>
+                              ${otpMessage ? `<div class="text-xs text-gray-300 bg-black/40 p-2.5 rounded-lg border border-white/5 break-words">${escapeHtml(otpMessage)}</div>` : ''}
                               <div class="flex gap-2 w-full" style="display: flex; gap: 8px; width: 100%;">
                                   <button type="button" onclick="completeOrder('${orderKey}')" class="btn btn-primary flex-1 py-2 text-xs" style="background: #10b981; flex: 1;">Terima (Complete)</button>
                                   <button type="button" onclick="cancelOrder('${orderKey}')" class="btn btn-ghost py-2 text-xs text-rose-400 border-rose-500/30" style="flex: 1;">Cancel</button>
@@ -1311,7 +1333,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
                       ${isHistory && status !== 'OTP_RECEIVED' && status !== 'ACTIVE' ? `
                           <div class="bg-black/30 p-3 rounded-xl text-gray-400 text-xs w-full text-center">
-                              Status: <span class="font-bold text-white">${status}</span> ${otp ? `| OTP: <span class="text-emerald-400 font-mono">${otp}</span>` : ''}
+                              Status: <span class="font-bold text-white">${escapeHtml(status)}</span> ${displayOtpValue ? `| OTP: <span class="text-emerald-400 font-mono">${escapeHtml(displayOtpValue)}</span>` : ''}
                           </div>
                       ` : ''}
                   </div>
@@ -1452,7 +1474,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
                   <div class="flex flex-col ${isAdmin ? 'items-start' : 'items-end'}">
                       <div class="max-w-[80%] p-2.5 rounded-xl ${isAdmin ? 'bg-blue-600/20 border border-blue-500/30 text-blue-200' : 'bg-white/10 text-gray-200'}">
                           <div class="text-[10px] opacity-60 mb-0.5 font-bold">${isAdmin ? 'Admin' : 'Anda'}</div>
-                          <div>${msg.message}</div>
+                          <div>${escapeHtml(msg.message)}</div>
                       </div>
                   </div>
               `;
@@ -1496,7 +1518,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           container.innerHTML = '';
           Object.keys(tkts).reverse().forEach(k => {
               const t = tkts[k];
-              container.innerHTML += `<div class="p-4 rounded-xl border border-white/10 bg-black/20"><h4 class="font-bold text-white text-sm">${t.subject} (${t.status})</h4><p class="text-xs text-gray-400 mt-1">${t.message}</p></div>`;
+              container.innerHTML += `<div class="p-4 rounded-xl border border-white/10 bg-black/20"><h4 class="font-bold text-white text-sm">${escapeHtml(t.subject)} (${escapeHtml(t.status)})</h4><p class="text-xs text-gray-400 mt-1">${escapeHtml(t.message)}</p></div>`;
           });
       });
   }
