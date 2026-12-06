@@ -85,7 +85,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   display: flex;
   flex-direction: column;
   padding: 24px 16px;
-  z-index: 100;
+  z-index: 1000;
   transition: transform 0.3s ease;
 }
 
@@ -189,6 +189,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   align-items: center;
   justify-content: space-between;
   margin-bottom: 10px;
+  position: relative;
+  z-index: 900;
 }
 
 .page-header {
@@ -217,6 +219,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 25px -8px rgba(59,130,246,1); }
 .btn-ghost { border: 1px solid var(--border); background: rgba(255,255,255,.03); color: var(--text); }
 .btn-ghost:hover { border-color: var(--border-hover); background: rgba(59,130,246,.08); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
 
 /* STATS GRID */
 .stats-grid {
@@ -337,6 +340,23 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   overflow: hidden;
 }
 
+/* OVERLAY FIX */
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 950;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+.sidebar-overlay.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
 /* RESPONSIVE */
 @media (max-width: 1024px) {
   .widgets-row { grid-template-columns: 1fr; }
@@ -349,7 +369,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     width: 240px;
     transform: translateX(-100%);
     box-shadow: 10px 0 30px rgba(0,0,0,0.5);
-    z-index: 100;
   }
   .sidebar.open { transform: translateX(0); }
   .main-content {
@@ -357,21 +376,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     padding: 20px 16px;
   }
   .topbar-mobile { display: flex; }
-  .sidebar-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.45);
-    z-index: 90;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity 0.25s ease, visibility 0.25s ease;
-  }
-  .sidebar-overlay.open {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-  }
   .stats-grid { grid-template-columns: 1fr; }
   .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
 }
@@ -396,6 +400,10 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       <a href="javascript:void(0)" onclick="switchView('dashboard')" class="nav-item active" id="nav-dashboard">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>
         Dashboard
+      </a>
+      <a href="javascript:void(0)" onclick="switchView('deposit')" class="nav-item" id="nav-deposit">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg></span>
+        Deposit Saldo
       </a>
       <a href="javascript:void(0)" onclick="switchView('transactions')" class="nav-item" id="nav-transactions">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>
@@ -502,6 +510,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           <h1>Ringkasan Dasbor</h1>
           <p>Selamat datang kembali, <span id="welcomeUsername" class="text-blue-400 font-semibold">User</span>. Pantau nomor dan OTP kamu di sini.</p>
         </div>
+        <button type="button" onclick="switchView('deposit')" class="btn btn-primary">
+          <i class="fa-solid fa-wallet"></i> Deposit Saldo
+        </button>
       </div>
 
       <!-- Stats Cards -->
@@ -612,6 +623,41 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
             <div id="activeOrdersContainer" class="number-list">
               <div class="text-center py-8 text-gray-500 text-sm">Belum ada orderan aktif.</div>
             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.5 DEPOSIT VIEW (CHAT & QRIS) -->
+    <div id="view-deposit" style="display:none;" class="w-full flex-col gap-6 max-w-3xl mx-auto">
+      <div class="page-header">
+        <div class="page-title">
+          <h1>Deposit Saldo</h1>
+          <p>Buat tiket permintaan deposit dan chat dengan admin untuk pembayaran QRIS.</p>
+        </div>
+        <button type="button" onclick="switchView('dashboard')" class="btn btn-ghost">← Dashboard</button>
+      </div>
+
+      <!-- Form Buat Deposit Baru -->
+      <div class="widget">
+        <div class="widget-header"><h3>Buat Permintaan Deposit</h3></div>
+        <div class="widget-body" style="padding-top:20px;">
+          <form onsubmit="handleCreateDeposit(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Nominal Deposit (Rp)</label>
+              <input type="number" id="depositAmount" min="10000" step="1000" required placeholder="Contoh: 50000" class="form-input">
+            </div>
+            <button type="submit" class="btn btn-primary w-full py-3">Buat Tiket Deposit & Chat Admin</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Daftar Tiket / Chat Deposit -->
+      <div class="widget">
+        <div class="widget-header"><h3>Riwayat & Chat Deposit</h3></div>
+        <div class="widget-body" style="padding-top:20px;">
+          <div id="depositTicketsContainer" class="space-y-4">
+            <div class="text-center py-8 text-gray-500 text-sm">Belum ada tiket deposit.</div>
           </div>
         </div>
       </div>
@@ -790,7 +836,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           viewName = 'auth';
       }
 
-      ['auth', 'dashboard', 'transactions', 'support', 'faq', 'account'].forEach(v => {
+      ['auth', 'dashboard', 'deposit', 'transactions', 'support', 'faq', 'account'].forEach(v => {
           const el = document.getElementById(`view-${v}`);
           if (el) el.style.display = 'none';
       });
@@ -809,6 +855,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       if (overlayEl) overlayEl.classList.remove('open');
 
       if (viewName === 'support' && currentUserData) loadMyTickets();
+      if (viewName === 'deposit' && currentUserData) loadDepositTickets();
   }
 
   function loadUserSession(user) {
@@ -1132,7 +1179,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           }).then(r => r.json());
 
           if (res.success) {
-              Swal.fire({icon: 'success', title: 'Berhasil Order!', text: res.data.order.phone_number, background: '#081020', color: '#fff'});
+              const orderData = res.data.order;
+              await db.ref(`orders/${orderData.order_id}`).update({
+                  created_at_timestamp: Date.now()
+              });
+
+              Swal.fire({icon: 'success', title: 'Berhasil Order!', text: orderData.phone_number, background: '#081020', color: '#fff'});
               pollActiveOrders();
               calculateBestPrice();
           } else {
@@ -1165,36 +1217,82 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           actContainer.innerHTML = ''; 
           if (histContainer) histContainer.innerHTML = '';
           let activeCount = 0; let histCount = 0;
+          const now = Date.now();
 
-          Object.keys(localOrders).reverse().forEach(k => {
+          for (const k of Object.keys(localOrders).reverse()) {
               const ord = localOrders[k];
               const live = liveMap.get(ord.order_id);
-              const status = live ? (live.status || ord.status) : ord.status;
-              const otp = live ? (live.otp_code || live.code || live.sms || live.text || ord.otp_code) : ord.otp_code;
-              const isHistory = status === 'CANCELED' || status === 'COMPLETED';
               
+              let status = live ? (live.status || ord.status) : ord.status;
+              let otp = live ? (live.otp_code || live.code || live.sms || live.text || live.message || ord.otp_code) : ord.otp_code;
+              
+              const createdAt = ord.created_at_timestamp || new Date(ord.created_at || now).getTime();
+              const elapsedMs = now - createdAt;
+              const totalLimitMs = 20 * 60 * 1000;
+              const remainingMs = totalLimitMs - elapsedMs;
+
+              let isExpired = remainingMs <= 0;
+
+              if (status === 'ACTIVE') {
+                  if (otp && otp.trim() !== '') {
+                      status = 'OTP_RECEIVED';
+                  } else if (isExpired) {
+                      status = 'EXPIRED';
+                      await cancelOrderSilent(ord.order_id);
+                  }
+              }
+
+              const isHistory = status === 'CANCELED' || status === 'COMPLETED' || status === 'EXPIRED';
               const target = isHistory ? histContainer : actContainer;
               if (!target) return;
+
+              const remMinutes = Math.max(0, Math.floor(remainingMs / 60000));
+              const remSeconds = Math.max(0, Math.floor((remainingMs % 60000) / 1000));
+              const timeString = `${remMinutes}:${remSeconds < 10 ? '0' : ''}${remSeconds}`;
+              const canCancel = remainingMs <= (15 * 60 * 1000);
 
               target.innerHTML += `
                   <div class="number-item" style="display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:16px; border-radius:12px; background:rgba(255,255,255,.02); border:1px solid var(--border); margin-bottom:12px; width:100%;">
                       <div class="flex justify-between items-center w-full" style="display:flex; justify-content:space-between; width:100%;">
                           <span class="text-white font-mono font-bold text-base">${ord.phone}</span>
-                          <span class="text-xs font-bold px-2 py-1 rounded ${status==='ACTIVE'?'bg-emerald-500/10 text-emerald-400': 'bg-rose-500/10 text-rose-400'}">${status}</span>
+                          <span class="text-xs font-bold px-2.5 py-1 rounded ${status==='ACTIVE'?'bg-emerald-500/10 text-emerald-400':(status==='OTP_RECEIVED'?'bg-blue-500/10 text-blue-400':'bg-rose-500/10 text-rose-400')}">${status}</span>
                       </div>
                       <div class="flex justify-between items-center text-xs text-gray-400 w-full" style="display:flex; justify-content:space-between; width:100%;">
-                          <span>#${ord.order_id}</span><span>Rp ${ord.cost_user.toLocaleString('id-ID')}</span>
+                          <span>#${ord.order_id}</span>
+                          <span class="font-mono text-amber-400"><i class="fa-regular fa-clock"></i> Sisa Waktu: ${timeString}</span>
                       </div>
+                      
                       ${status === 'ACTIVE' ? `
                           <div class="bg-black/30 p-3 rounded-xl border border-white/10 flex justify-between items-center w-full" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-                              <div class="font-mono text-sm ${otp ? 'text-emerald-400 font-bold text-base' : 'text-gray-500 animate-pulse'}">${otp || 'Waiting for SMS...'}</div>
-                              <button type="button" onclick="cancelOrder(${ord.order_id})" class="btn btn-ghost" style="padding:4px 10px; font-size:0.75rem; color:#f87171; border-color:rgba(248,113,113,0.3);">Cancel</button>
+                              <div class="font-mono text-sm text-gray-400 animate-pulse">Menunggu SMS / OTP...</div>
+                              <button type="button" onclick="cancelOrder(${ord.order_id})" ${!canCancel ? 'disabled title="Tombol cancel aktif setelah menit ke-5"' : ''} class="btn btn-ghost" style="padding:6px 12px; font-size:0.75rem; color:#f87171; border-color:rgba(248,113,113,0.3);">
+                                  ${canCancel ? 'Cancel' : 'Cancel (Menit ke-15)'}
+                              </button>
                           </div>
-                      ` : (otp ? `<div class="bg-black/30 p-3 rounded-xl text-emerald-400 font-mono font-bold text-center w-full">${otp}</div>` : '')}
+                      ` : ''}
+
+                      ${status === 'OTP_RECEIVED' ? `
+                          <div class="bg-black/30 p-3 rounded-xl border border-emerald-500/30 flex flex-col gap-3 w-full">
+                              <div class="flex justify-between items-center">
+                                  <span class="text-xs text-gray-400">Kode OTP Masuk:</span>
+                                  <span class="font-mono text-emerald-400 font-bold text-lg select-all bg-emerald-500/10 px-3 py-1 rounded">${otp}</span>
+                              </div>
+                              <div class="flex gap-2 w-full" style="display: flex; gap: 8px; width: 100%;">
+                                  <button type="button" onclick="completeOrder(${ord.order_id})" class="btn btn-primary flex-1 py-2 text-xs" style="background: #10b981; flex: 1;">Terima (Complete)</button>
+                                  <button type="button" onclick="cancelOrder(${ord.order_id})" class="btn btn-ghost py-2 text-xs text-rose-400 border-rose-500/30" style="flex: 1;">Cancel</button>
+                              </div>
+                          </div>
+                      ` : ''}
+
+                      ${isHistory && status !== 'OTP_RECEIVED' && status !== 'ACTIVE' ? `
+                          <div class="bg-black/30 p-3 rounded-xl text-gray-400 text-xs w-full text-center">
+                              Status: <span class="font-bold text-white">${status}</span> ${otp ? `| OTP: <span class="text-emerald-400 font-mono">${otp}</span>` : ''}
+                          </div>
+                      ` : ''}
                   </div>
               `;
               if (isHistory) histCount++; else activeCount++;
-          });
+          };
 
           const activeCountEl = document.getElementById('dispActiveCount');
           if (activeCountEl) activeCountEl.innerText = activeCount;
@@ -1208,8 +1306,151 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       Swal.fire({title: 'Batalkan Order?', text: 'Saldo dikembalikan 100%.', background: '#081020', color: '#fff', showCancelButton: true, confirmButtonColor: '#ff4d4d'}).then(async (res) => {
           if (res.isConfirmed) {
               await fetch(`${BACKEND_URL}/api/order/cancel`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order_id: id, uid: currentUserData.uid }) });
+              await db.ref(`orders/${id}`).update({ status: 'CANCELED' });
               pollActiveOrders();
           }
+      });
+  }
+
+  async function cancelOrderSilent(id) {
+      try {
+          await fetch(`${BACKEND_URL}/api/order/cancel`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order_id: id, uid: currentUserData.uid }) });
+          await db.ref(`orders/${id}`).update({ status: 'EXPIRED' });
+      } catch(e) {}
+  }
+
+  async function completeOrder(id) {
+      try {
+          await fetch(`${BACKEND_URL}/api/order/complete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order_id: id, uid: currentUserData.uid }) });
+          await db.ref(`orders/${id}`).update({ status: 'COMPLETED' });
+          Swal.fire({icon: 'success', title: 'Pesanan Selesai', text: 'Pesanan berhasil diselesaikan dan masuk riwayat.', background: '#081020', color: '#fff'});
+          pollActiveOrders();
+      } catch(e) {
+          Swal.fire({icon: 'error', text: 'Gagal menyelesaikan pesanan.', background: '#081020', color: '#fff'});
+      }
+  }
+
+  /* --- DEPOSIT & CHAT SYSTEM --- */
+  async function handleCreateDeposit(e) {
+      e.preventDefault();
+      const amount = parseInt(document.getElementById('depositAmount').value);
+      if (!amount || amount < 10000) {
+          return Swal.fire({icon: 'warning', text: 'Minimal deposit adalah Rp 10.000', background: '#081020', color: '#fff'});
+      }
+
+      const depositRef = db.ref('deposits').push();
+      const depositId = depositRef.key;
+
+      const depositData = {
+          deposit_id: depositId,
+          uid: currentUserData.uid,
+          username: currentUserData.username || 'User',
+          amount: amount,
+          status: 'pending', // pending, approved, rejected
+          qris_link: '',     // Diisi oleh admin nanti lewat panel admin
+          created_at: new Date().toISOString()
+      };
+
+      await depositRef.set(depositData);
+
+      // Buat pesan awal otomatis di chat deposit
+      await db.ref(`deposit_chats/${depositId}`).push({
+          sender: 'system',
+          message: `Permintaan deposit sebesar Rp ${amount.toLocaleString('id-ID')} telah dibuat. Silakan tunggu admin mengirimkan QRIS dan nominal pembayaran.`,
+          timestamp: new Date().toISOString()
+      });
+
+      document.getElementById('depositAmount').value = '';
+      Swal.fire({icon: 'success', title: 'Tiket Deposit Dibuat!', text: 'Silakan chat dengan admin di bawah untuk mendapatkan QRIS.', background: '#081020', color: '#fff'});
+      loadDepositTickets();
+  }
+
+  function loadDepositTickets() {
+      db.ref('deposits').orderByChild('uid').equalTo(currentUserData.uid).on('value', snap => {
+          const data = snap.val() || {};
+          const container = document.getElementById('depositTicketsContainer');
+          if (!container) return;
+          container.innerHTML = '';
+
+          let keys = Object.keys(data).reverse();
+          if (keys.length === 0) {
+              container.innerHTML = `<div class="text-center py-8 text-gray-500 text-sm">Belum ada tiket deposit.</div>`;
+              return;
+          }
+
+          keys.forEach(k => {
+              const dep = data[k];
+              container.innerHTML += `
+                  <div class="p-4 rounded-xl border border-white/10 bg-black/20 space-y-3" id="dep-card-${dep.deposit_id}">
+                      <div class="flex justify-between items-center">
+                          <span class="text-white font-bold">Deposit: Rp ${dep.amount.toLocaleString('id-ID')}</span>
+                          <span class="text-xs font-bold px-2.5 py-1 rounded ${dep.status==='approved'?'bg-emerald-500/10 text-emerald-400':(dep.status==='rejected'?'bg-rose-500/10 text-rose-400':'bg-amber-500/10 text-amber-400')}">${dep.status.toUpperCase()}</span>
+                      </div>
+                      
+                      ${dep.qris_link ? `
+                          <div class="p-3 bg-black/40 rounded-lg border border-white/10 flex flex-col items-center gap-2">
+                              <span class="text-xs text-gray-300">Scan QRIS untuk pembayaran:</span>
+                              <img src="${dep.qris_link}" alt="QRIS" style="max-width: 200px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);">
+                              <a href="${dep.qris_link}" target="_blank" class="text-xs text-blue-400 underline">Buka Gambar QRIS di Tab Baru</a>
+                          </div>
+                      ` : '<div class="text-xs text-gray-500 italic">Menunggu admin mengirimkan QRIS...</div>'}
+
+                      <!-- Kotak Chat -->
+                      <div class="border-t border-white/10 pt-3">
+                          <div class="text-xs font-semibold text-gray-400 mb-2">Pusat Pesan / Chat Admin:</div>
+                          <div id="chat-messages-${dep.deposit_id}" class="max-h-40 overflow-y-auto space-y-2 mb-3 p-2 bg-black/30 rounded-lg text-xs">
+                              <div class="text-center text-gray-500">Memuat pesan...</div>
+                          </div>
+                          <div class="flex gap-2">
+                              <input type="text" id="chat-input-${dep.deposit_id}" placeholder="Ketik balasan untuk admin..." class="form-input text-xs py-2" onkeypress="if(event.key === 'Enter') sendDepositChat('${dep.deposit_id}')">
+                              <button type="button" onclick="sendDepositChat('${dep.deposit_id}')" class="btn btn-primary px-4 py-2 text-xs">Kirim</button>
+                          </div>
+                      </div>
+                  </div>
+              `;
+              loadChatMessages(dep.deposit_id);
+          });
+      });
+  }
+
+  function loadChatMessages(depositId) {
+      db.ref(`deposit_chats/${depositId}`).on('value', snap => {
+          const msgs = snap.val() || {};
+          const chatBox = document.getElementById(`chat-messages-${depositId}`);
+          if (!chatBox) return;
+          chatBox.innerHTML = '';
+          
+          let hasMsg = false;
+          Object.keys(msgs).forEach(mKey => {
+              hasMsg = true;
+              const msg = msgs[mKey];
+              const isAdmin = msg.sender === 'admin';
+              chatBox.innerHTML += `
+                  <div class="flex flex-col ${isAdmin ? 'items-start' : 'items-end'}">
+                      <div class="max-w-[80%] p-2.5 rounded-xl ${isAdmin ? 'bg-blue-600/20 border border-blue-500/30 text-blue-200' : 'bg-white/10 text-gray-200'}">
+                          <div class="text-[10px] opacity-60 mb-0.5 font-bold">${isAdmin ? 'Admin' : 'Anda'}</div>
+                          <div>${msg.message}</div>
+                      </div>
+                  </div>
+              `;
+          });
+          if (!hasMsg) {
+              chatBox.innerHTML = `<div class="text-center text-gray-500">Belum ada pesan.</div>`;
+          }
+          chatBox.scrollTop = chatBox.scrollHeight;
+      });
+  }
+
+  async function sendDepositChat(depositId) {
+      const inputEl = document.getElementById(`chat-input-${depositId}`);
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      inputEl.value = '';
+      await db.ref(`deposit_chats/${depositId}`).push({
+          sender: 'user',
+          message: text,
+          timestamp: new Date().toISOString()
       });
   }
 
@@ -1218,7 +1459,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       const msg = document.getElementById('ticketMessage').value.trim();
       if (!subj || !msg) return Swal.fire({icon:'error', text:'Isi subjek dan pesan!', background:'#081020', color:'#fff'});
       db.ref('tickets').push({ uid: currentUserData.uid, email: currentUserData.email, subject: subj, message: msg, status: 'open', timestamp: new Date().toISOString() }).then(() => {
-          Swal.fire({icon:'success', text:'Tiket terkirim!', background:'#081020', color:'#fff'});
+          Swal.fire({icon:'success', text:'Tiket terkirim!', background:'#081020', color:#fff'});
           document.getElementById('ticketSubject').value = ''; document.getElementById('ticketMessage').value = '';
           loadMyTickets();
       });
