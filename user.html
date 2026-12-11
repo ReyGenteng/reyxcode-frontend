@@ -59,7 +59,7 @@
     background: none;
     color: inherit;
     touch-action: manipulation;
-    -webkit-tap-highlight-color: rgba(59, 130, 246, 0.25);
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
@@ -104,6 +104,8 @@
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   pointer-events: auto;
+  will-change: transform;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
 }
 
 .sidebar.is-visible {
@@ -251,6 +253,7 @@
 .btn-primary:hover { transform: translateY(-1px); }
 .btn-ghost { border: 1px solid var(--border); background: rgba(255,255,255,.03); color: var(--text); }
 .btn-ghost:hover { border-color: var(--border-hover); background: rgba(59,130,246,.08); }
+.btn-ghost:active { transform: scale(0.97); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
 
 /* STATS GRID */
@@ -380,6 +383,8 @@
   left: 250px;
   background: rgba(0, 0, 0, 0.55);
   z-index: 250;
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
 @media (max-width: 1024px) {
@@ -389,18 +394,21 @@
 @media (max-width: 768px) {
   .app-container { flex-direction: column; }
   .sidebar.is-visible {
-    display: none;
+    display: flex;
     width: 250px;
+    transform: translateX(-100%);
+    visibility: hidden;
     box-shadow: 10px 0 30px rgba(0,0,0,0.65);
     z-index: 300;
     pointer-events: auto;
   }
   .sidebar.is-visible.open {
-    display: flex;
-    transform: none;
+    transform: translateX(0);
+    visibility: visible;
   }
   .sidebar-overlay.open {
     display: block;
+    opacity: 1;
   }
   .main-content,
   .main-content.no-sidebar {
@@ -822,8 +830,10 @@
     const overlay = document.getElementById('sidebarOverlay');
     if (!sidebar || !overlay) return;
     sidebar.classList.add('is-visible');
-    sidebar.classList.add('open');
-    overlay.classList.add('open');
+    requestAnimationFrame(() => {
+      sidebar.classList.add('open');
+      overlay.classList.add('open');
+    });
   }
 
   function closeSidebar() {
