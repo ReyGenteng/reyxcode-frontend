@@ -34,35 +34,47 @@
 }
 
 @layer base {
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%; overflow-x:hidden; width:100%;}
-  body{
-    margin:0;
-    padding:0;
-    font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
-    background:var(--bg);
-    color:var(--text);
-    line-height:1.6;
-    overflow-x:hidden;
-    width:100%;
-    -webkit-font-smoothing:antialiased;
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+    width: 100%;
   }
-  a{text-decoration:none;color:inherit}
-  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+    width: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { text-decoration: none; color: inherit; }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: inherit;
+    touch-action: manipulation;
+  }
 }
 
-::selection{background:rgba(59,130,246,.35);color:#fff}
+::selection { background: rgba(59,130,246,.35); color: #fff; }
 
-::-webkit-scrollbar{width:8px;height:8px;}
-::-webkit-scrollbar-track{background:var(--bg)}
-::-webkit-scrollbar-thumb{background:#1e293b;border-radius:20px;}
-::-webkit-scrollbar-thumb:hover{background:#334155}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 20px; }
+::-webkit-scrollbar-thumb:hover { background: #334155; }
 
-.glow{
-  position:fixed;
-  inset:0;
-  z-index:-1;
-  pointer-events:none;
+.glow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
     radial-gradient(800px 500px at 0% 0%, rgba(59,130,246,.15), transparent 70%),
     radial-gradient(800px 500px at 100% 100%, rgba(6,182,212,.10), transparent 70%);
@@ -79,17 +91,23 @@
 /* SIDEBAR */
 .sidebar {
   width: var(--sidebar-w);
-  height: 100vh;
+  height: 100dvh;
   position: fixed;
   top: 0;
   left: 0;
   background: var(--bg-soft);
   border-right: 1px solid var(--border);
-  display: flex;
+  display: none;
   flex-direction: column;
   padding: 24px 16px;
-  z-index: 100;
-  transition: transform 0.25s ease;
+  z-index: 120;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  transition: transform 0.22s ease;
+}
+
+.sidebar.is-visible {
+  display: flex;
 }
 
 .logo {
@@ -100,7 +118,8 @@
   font-size: 1.15rem;
   letter-spacing: -.02em;
   padding: 0 12px;
-  margin-bottom: 36px;
+  margin-bottom: 28px;
+  flex-shrink: 0;
 }
 .logo-mark {
   width: 32px; height: 32px;
@@ -121,37 +140,42 @@
 }
 .nav-item {
   width: 100%;
+  min-height: 44px;
   text-align: left;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 11px 14px;
   border-radius: 12px;
   font-size: .9rem;
   font-weight: 600;
   color: var(--muted);
-  transition: all 0.2s;
+  position: relative;
+  z-index: 2;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
 .nav-item:hover {
-  background: rgba(255,255,255,.03);
+  background: rgba(255,255,255,.04);
   color: var(--text);
 }
 .nav-item.active {
-  background: rgba(59,130,246,.1);
+  background: rgba(59,130,246,.14);
   color: var(--accent);
-  border: 1px solid rgba(59,130,246,.2);
+  border: 1px solid rgba(59,130,246,.28);
 }
 .nav-icon {
   width: 20px; height: 20px;
   flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
 }
 .nav-icon svg { width: 100%; height: 100%; stroke-width: 2; }
 
 .sidebar-footer {
-  margin-top: auto;
+  margin-top: 16px;
   border-top: 1px solid var(--border);
   padding-top: 16px;
+  flex-shrink: 0;
 }
 .user-profile {
   display: flex;
@@ -196,7 +220,9 @@
   display: none;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
+  position: relative;
+  z-index: 20;
 }
 
 .page-header {
@@ -218,11 +244,9 @@
   font-size: .88rem;
   font-weight: 600;
   transition: all 0.2s;
-  position: relative;
-  z-index: 2;
 }
 .btn-primary { background: var(--grad); color: #fff; box-shadow: 0 8px 20px -8px rgba(59,130,246,.8); }
-.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 25px -8px rgba(59,130,246,1); }
+.btn-primary:hover { transform: translateY(-1px); }
 .btn-ghost { border: 1px solid var(--border); background: rgba(255,255,255,.03); color: var(--text); }
 .btn-ghost:hover { border-color: var(--border-hover); background: rgba(59,130,246,.08); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
@@ -230,7 +254,7 @@
 /* STATS GRID */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 20px;
 }
 .stat-card {
@@ -297,7 +321,7 @@
 .widget-header h3 { font-size: 1.05rem; font-weight: 700; }
 .widget-body { padding: 12px 24px 24px; }
 
-/* AUTH BOX & FORM FIXES */
+/* AUTH BOX */
 .auth-box {
   max-width: 440px;
   width: 100%;
@@ -305,8 +329,7 @@
   padding: 36px;
   border-radius: var(--radius);
   border: 1px solid var(--border);
-  background: var(--card);
-  backdrop-filter: blur(10px);
+  background: rgba(8, 16, 32, 0.88);
   position: relative;
   z-index: 5;
 }
@@ -326,7 +349,6 @@
   background: rgba(59,130,246,.05);
 }
 
-/* FIXED DROPDOWN MENUS */
 .dropdown-container {
   position: relative;
   width: 100%;
@@ -346,45 +368,42 @@
   overflow: hidden;
 }
 
-/* SAFE OVERLAY */
+/* OVERLAY KHUSUS MOBILE */
 .sidebar-overlay {
+  display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.45);
-  z-index: 90;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.2s ease, visibility 0.2s ease;
-}
-.sidebar-overlay.open {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 100;
 }
 
-/* RESPONSIVE */
 @media (max-width: 1024px) {
   .widgets-row { grid-template-columns: 1fr; }
-  .stats-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 768px) {
   .app-container { flex-direction: column; }
-  .sidebar {
-    width: 240px;
+  .sidebar.is-visible {
+    display: flex;
+    width: 250px;
     transform: translateX(-100%);
-    box-shadow: 10px 0 30px rgba(0,0,0,0.5);
-    z-index: 100;
+    box-shadow: 10px 0 30px rgba(0,0,0,0.6);
   }
-  .sidebar.open { transform: translateX(0); }
+  .sidebar.is-visible.open {
+    transform: translateX(0);
+  }
+  .sidebar-overlay.open {
+    display: block;
+  }
   .main-content,
   .main-content.no-sidebar {
     width: 100%;
     margin-left: 0;
     padding: 20px 16px;
   }
-  .main-content.is-logged-in .topbar-mobile { display: flex; }
+  .main-content.is-logged-in .topbar-mobile {
+    display: flex;
+  }
   .stats-grid { grid-template-columns: 1fr; }
   .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
 }
@@ -394,39 +413,39 @@
 <body>
 
 <div class="glow" aria-hidden="true"></div>
-<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
 <div class="app-container">
 
   <!-- ===================== SIDEBAR ===================== -->
-  <aside class="sidebar" id="sidebar" style="display:none;">
-    <button type="button" onclick="switchView('dashboard')" class="logo">
+  <aside class="sidebar" id="sidebar">
+    <button type="button" onclick="selectNavView('dashboard')" class="logo">
       <span class="logo-mark">◈</span>
       <span>zyxz</span>otp
     </button>
 
     <nav class="nav-menu" aria-label="Menu Utama">
-      <button type="button" onclick="switchView('dashboard')" class="nav-item active" id="nav-dashboard">
+      <button type="button" onclick="selectNavView('dashboard')" class="nav-item active" id="nav-dashboard">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>
         Dashboard
       </button>
-      <button type="button" onclick="switchView('deposit')" class="nav-item" id="nav-deposit">
+      <button type="button" onclick="selectNavView('deposit')" class="nav-item" id="nav-deposit">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg></span>
         Deposit Saldo
       </button>
-      <button type="button" onclick="switchView('transactions')" class="nav-item" id="nav-transactions">
+      <button type="button" onclick="selectNavView('transactions')" class="nav-item" id="nav-transactions">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>
         Transactions
       </button>
-      <button type="button" onclick="switchView('support')" class="nav-item" id="nav-support">
+      <button type="button" onclick="selectNavView('support')" class="nav-item" id="nav-support">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span>
         Support Ticket
       </button>
-      <button type="button" onclick="switchView('faq')" class="nav-item" id="nav-faq">
+      <button type="button" onclick="selectNavView('faq')" class="nav-item" id="nav-faq">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path></svg></span>
         FAQ
       </button>
-      <button type="button" onclick="switchView('account')" class="nav-item" id="nav-account">
+      <button type="button" onclick="selectNavView('account')" class="nav-item" id="nav-account">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>
         Account Settings
       </button>
@@ -449,16 +468,16 @@
 
   <!-- ===================== MAIN CONTENT ===================== -->
   <main class="main-content no-sidebar" id="mainContent">
-    
+
     <!-- Topbar Mobile -->
     <div class="topbar-mobile" id="topbarMobile">
-      <button type="button" class="btn btn-ghost" onclick="toggleSidebar()" aria-label="Buka Menu" style="width: 40px; height: 40px; padding:0;">
+      <button type="button" class="btn btn-ghost" onclick="openSidebar()" aria-label="Buka Menu" style="width: 42px; height: 42px; padding: 0;">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
       </button>
-      <div class="logo" style="font-size: 1.1rem; padding: 0; margin:0;">
+      <div class="logo" style="font-size: 1.1rem; padding: 0; margin: 0;">
         <span class="logo-mark" style="width: 28px; height: 28px; font-size: .8rem;">◈</span> zyxz<span>otp</span>
       </div>
-      <div class="avatar" id="mobileAvatar" style="width: 32px; height: 32px; font-size: .8rem;">U</div>
+      <div class="avatar" id="mobileAvatar" style="width: 34px; height: 34px; font-size: .8rem;">U</div>
     </div>
 
     <!-- 1. AUTH VIEW -->
@@ -519,12 +538,11 @@
           <h1>Ringkasan Dasbor</h1>
           <p>Selamat datang kembali, <span id="welcomeUsername" class="text-blue-400 font-semibold">User</span>. Pantau nomor dan OTP kamu di sini.</p>
         </div>
-        <button type="button" onclick="switchView('deposit')" class="btn btn-primary">
+        <button type="button" onclick="selectNavView('deposit')" class="btn btn-primary">
           <i class="fa-solid fa-wallet"></i> Deposit Saldo
         </button>
       </div>
 
-      <!-- Stats Cards -->
       <div class="stats-grid">
         <div class="stat-card">
           <div class="stat-header">
@@ -544,15 +562,12 @@
         </div>
       </div>
 
-      <!-- Widgets & Order Row -->
       <div class="widgets-row">
-        <!-- ORDER FORM WIDGET -->
         <div class="widget">
           <div class="widget-header">
             <h3>Pesan Nomor Baru</h3>
           </div>
           <div class="widget-body" style="display:flex; flex-direction:column; gap:16px;">
-            <!-- 1. SERVICE -->
             <div class="dropdown-container">
               <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">1. Select Service</label>
               <button type="button" onclick="toggleCustomDropdown('dropdown-service')" class="form-input text-left flex justify-between items-center text-sm">
@@ -570,7 +585,6 @@
               </div>
             </div>
 
-            <!-- 2. COUNTRY -->
             <div class="dropdown-container">
               <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">2. Select Country</label>
               <button type="button" onclick="toggleCustomDropdown('dropdown-country')" class="form-input text-left flex justify-between items-center text-sm">
@@ -588,7 +602,6 @@
               </div>
             </div>
 
-            <!-- 3. OPERATOR -->
             <div class="dropdown-container">
               <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">3. Operator (Optional)</label>
               <button type="button" onclick="toggleCustomDropdown('dropdown-operator')" class="form-input text-left flex justify-between items-center text-sm">
@@ -602,7 +615,6 @@
               </div>
             </div>
 
-            <!-- PRICE INFO -->
             <div id="priceInfoCard" class="bg-black/30 p-4 rounded-xl border border-white/10 space-y-2.5" style="display:none;">
               <div class="flex justify-between items-center text-xs">
                 <span class="text-gray-400">Available Stock</span>
@@ -620,7 +632,6 @@
           </div>
         </div>
 
-        <!-- ACTIVE NUMBERS / OTP WIDGET -->
         <div class="widget">
           <div class="widget-header">
             <h3>Nomor & OTP Aktif</h3>
@@ -637,14 +648,14 @@
       </div>
     </div>
 
-    <!-- 2.5 DEPOSIT VIEW (CHAT & QRIS) -->
+    <!-- 2.5 DEPOSIT VIEW -->
     <div id="view-deposit" style="display:none;" class="w-full flex-col gap-6 max-w-3xl mx-auto">
       <div class="page-header">
         <div class="page-title">
           <h1>Deposit Saldo</h1>
           <p>Buat tiket permintaan deposit dan chat dengan admin untuk pembayaran QRIS.</p>
         </div>
-        <button type="button" onclick="switchView('dashboard')" class="btn btn-ghost">← Dashboard</button>
+        <button type="button" onclick="selectNavView('dashboard')" class="btn btn-ghost">← Dashboard</button>
       </div>
 
       <div class="widget">
@@ -677,7 +688,7 @@
           <h1>Transactions History</h1>
           <p>Riwayat order dan transaksi selesai/dibatalkan.</p>
         </div>
-        <button type="button" onclick="switchView('dashboard')" class="btn btn-ghost">← Kembali</button>
+        <button type="button" onclick="selectNavView('dashboard')" class="btn btn-ghost">← Kembali</button>
       </div>
       <div class="widget">
         <div class="widget-body" style="padding-top: 24px;">
@@ -695,7 +706,7 @@
           <h1>Support Center</h1>
           <p>Butuh bantuan? Kirim tiket ke admin kami.</p>
         </div>
-        <button type="button" onclick="switchView('dashboard')" class="btn btn-ghost">← Kembali</button>
+        <button type="button" onclick="selectNavView('dashboard')" class="btn btn-ghost">← Kembali</button>
       </div>
       <div class="widgets-row" style="grid-template-columns: 1fr;">
         <div class="widget">
@@ -722,7 +733,7 @@
           <h1>Account Settings</h1>
           <p>Kelola keamanan akun Anda.</p>
         </div>
-        <button type="button" onclick="switchView('dashboard')" class="btn btn-ghost">← Kembali</button>
+        <button type="button" onclick="selectNavView('dashboard')" class="btn btn-ghost">← Kembali</button>
       </div>
       <div class="widget">
         <div class="widget-body" style="display:flex; flex-direction:column; gap:16px; padding-top:24px;">
@@ -746,7 +757,7 @@
           <h1>FAQ</h1>
           <p>Pertanyaan yang sering diajukan.</p>
         </div>
-        <button type="button" onclick="switchView('dashboard')" class="btn btn-ghost">← Kembali</button>
+        <button type="button" onclick="selectNavView('dashboard')" class="btn btn-ghost">← Kembali</button>
       </div>
       <div class="widget">
         <div class="widget-body" style="display:flex; flex-direction:column; gap:16px; padding-top:24px;">
@@ -795,35 +806,34 @@
       }
   });
 
-  function toggleSidebar() {
+  function openSidebar() {
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebarOverlay');
     if (!sidebar || !overlay) return;
-    sidebar.classList.toggle('open');
-    overlay.classList.toggle('open');
+    sidebar.classList.add('open');
+    overlay.classList.add('open');
+  }
+
+  function closeSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    if (sidebar) sidebar.classList.remove('open');
+    if (overlay) overlay.classList.remove('open');
   }
 
   function syncNavVisibility(isLoggedIn) {
     const sidebarEl = document.getElementById('sidebar');
-    const overlayEl = document.getElementById('sidebarOverlay');
     const mainContentEl = document.getElementById('mainContent');
 
     if (!isLoggedIn) {
-      if (sidebarEl) {
-        sidebarEl.classList.remove('open');
-        sidebarEl.style.display = 'none';
-      }
-      if (overlayEl) {
-        overlayEl.classList.remove('open');
-      }
+      closeSidebar();
+      if (sidebarEl) sidebarEl.classList.remove('is-visible');
       if (mainContentEl) {
         mainContentEl.classList.remove('is-logged-in');
         mainContentEl.classList.add('no-sidebar');
       }
     } else {
-      if (sidebarEl) {
-        sidebarEl.style.display = 'flex';
-      }
+      if (sidebarEl) sidebarEl.classList.add('is-visible');
       if (mainContentEl) {
         mainContentEl.classList.add('is-logged-in');
         mainContentEl.classList.remove('no-sidebar');
@@ -849,13 +859,14 @@
       const activeNav = document.getElementById(`nav-${viewName}`);
       if (activeNav) activeNav.classList.add('active');
 
-      const sidebarEl = document.getElementById('sidebar');
-      const overlayEl = document.getElementById('sidebarOverlay');
-      if (sidebarEl) sidebarEl.classList.remove('open');
-      if (overlayEl) overlayEl.classList.remove('open');
-
       if (viewName === 'support' && currentUserData) loadMyTickets();
       if (viewName === 'deposit' && currentUserData) loadDepositTickets();
+      if (viewName === 'transactions' && currentUserData) pollActiveOrders();
+  }
+
+  function selectNavView(viewName) {
+      closeSidebar();
+      switchView(viewName);
   }
 
   function loadUserSession(user) {
