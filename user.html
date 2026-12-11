@@ -1160,9 +1160,9 @@
       document.getElementById(`dropdown-${type}`).style.display = 'none';
       document.getElementById(`label-${type}`).innerText = label;
 
-      if (type === 'service') stateService = value;
-      if (type === 'country') stateCountry = value;
-      if (type === 'operator') stateOperator = value;
+      if (type === 'service') stateService = String(value ?? '');
+      if (type === 'country') stateCountry = String(value ?? '');
+      if (type === 'operator') stateOperator = String(value ?? '');
 
       if (type === 'service' || type === 'country') {
           fetchOperatorsData();
@@ -1178,12 +1178,12 @@
           const resC = await fetch(`${BACKEND_URL}/api/countries`).then(r => r.json());
           const resS = await fetch(`${BACKEND_URL}/api/services`).then(r => r.json());
           if (resS.success) {
-              document.getElementById('list-service').innerHTML = resS.data.filter(s => s.active).map(s => `
+              document.getElementById('list-service').innerHTML = resS.data.filter(s => s.active !== false).map(s => `
                   <li onclick="selectOption('service', '${s.id}', '${s.name.replace(/'/g,"\\'")}')" class="px-4 py-3 hover:bg-white/5 cursor-pointer text-sm text-gray-200">${s.name}</li>
               `).join('');
           }
           if (resC.success) {
-              document.getElementById('list-country').innerHTML = resC.data.filter(c => c.active).map(c => `
+              document.getElementById('list-country').innerHTML = resC.data.filter(c => c.active !== false).map(c => `
                   <li onclick="selectOption('country', '${c.id}', '${(c.emoji||'') + ' ' + c.name.replace(/'/g,"\\'")}')" class="px-4 py-3 hover:bg-white/5 cursor-pointer text-sm text-gray-200">${c.emoji || ''} ${c.name}</li>
               `).join('');
           }
@@ -1193,10 +1193,15 @@
   async function fetchOperatorsData() {
       if (!stateCountry || !stateService) return;
       try {
-          const res = await fetch(`${BACKEND_URL}/api/operators?country_id=${stateCountry}&platform_id=${stateService}`).then(r => r.json());
+          const res = await fetch(`${BACKEND_URL}/api/operators?country_id=${encodeURIComponent(stateCountry)}&platform_id=${encodeURIComponent(stateService)}`).then(r => r.json());
           let htmlOp = `<li onclick="selectOption('operator', '', 'Any Operator (Cheapest)')" class="px-4 py-3 hover:bg-white/5 cursor-pointer text-sm text-white font-medium">Any Operator (Cheapest)</li>`;
-          if (res.success && res.data) {
-              res.data.forEach(op => { if (op.operator_id !== null) htmlOp += `<li onclick="selectOption('operator', '${op.operator_id}', '${op.name || op.code}')" class="px-4 py-3 hover:bg-white/5 cursor-pointer text-sm text-gray-200">${op.name || op.code}</li>`; });
+          if (res.success && Array.isArray(res.data)) {
+              res.data.forEach(op => {
+                  if (op.operator_id !== null && op.operator_id !== undefined) {
+                      const opLabel = String(op.name || op.code || op.operator_id).replace(/'/g, "\\'");
+                      htmlOp += `<li onclick="selectOption('operator', '${op.operator_id}', '${opLabel}')" class="px-4 py-3 hover:bg-white/5 cursor-pointer text-sm text-gray-200">${escapeHtml(op.name || op.code || op.operator_id)}</li>`;
+                  }
+              });
           }
           document.getElementById('list-operator').innerHTML = htmlOp;
           stateOperator = ''; 
@@ -1280,10 +1285,13 @@
       try {
           const listResp = await fetch(`${BACKEND_URL}/api/price-list?${params.toString()}`);
           const listJson = await listResp.json().catch(() => null);
-          console.log('[price-list response]', listResp.status, listJson);
 
-          if (listResp.ok && listJson && listJson.success && Array.isArray(listJson.data) && listJson.data.length > 0) {
-              renderPriceTierList(listJson.data);
+          const rawList = Array.isArray(listJson?.data)
+              ? listJson.data
+              : (Array.isArray(listJson?.data?.data) ? listJson.data.data : []);
+
+          if (listResp.ok && rawList.length > 0) {
+              renderPriceTierList(rawList);
               return;
           }
 
@@ -1295,17 +1303,15 @@
 
           const estResp = await fetch(`${BACKEND_URL}/api/price-estimate?${estParams.toString()}`);
           const estJson = await estResp.json().catch(() => null);
-          console.log('[price-estimate response]', estResp.status, estJson);
 
           if (estResp.ok && estJson && estJson.success && estJson.data) {
               renderPriceTierList([estJson.data]);
               return;
           }
 
-          const errMsg = listJson?.error?.message || estJson?.error?.message || `Gagal memuat list (HTTP ${listResp.status})`;
+          const errMsg = listJson?.error?.message || estJson?.error?.message || `Stok kosong (HTTP ${listResp.status})`;
           renderPriceTierList([], errMsg);
       } catch (e) {
-          console.error('[calculateBestPrice error]', e);
           renderPriceTierList([], `Error koneksi: ${e.message}`);
       }
   }
