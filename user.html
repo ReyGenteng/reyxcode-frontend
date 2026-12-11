@@ -59,6 +59,7 @@
     background: none;
     color: inherit;
     touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(59, 130, 246, 0.25);
   }
 }
 
@@ -99,10 +100,10 @@
   display: none;
   flex-direction: column;
   padding: 24px 16px;
-  z-index: 120;
+  z-index: 300;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  transition: transform 0.22s ease;
+  pointer-events: auto;
 }
 
 .sidebar.is-visible {
@@ -139,7 +140,7 @@
 }
 .nav-item {
   width: 100%;
-  min-height: 44px;
+  min-height: 46px;
   text-align: left;
   display: flex;
   align-items: center;
@@ -150,17 +151,19 @@
   font-weight: 600;
   color: var(--muted);
   position: relative;
-  z-index: 2;
+  z-index: 5;
+  pointer-events: auto;
   transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
-.nav-item:hover {
-  background: rgba(255,255,255,.04);
+.nav-item:hover,
+.nav-item:active {
+  background: rgba(255,255,255,.06);
   color: var(--text);
 }
 .nav-item.active {
-  background: rgba(59,130,246,.14);
+  background: rgba(59,130,246,.16);
   color: var(--accent);
-  border: 1px solid rgba(59,130,246,.28);
+  border: 1px solid rgba(59,130,246,.3);
 }
 .nav-icon {
   width: 20px; height: 20px;
@@ -371,10 +374,12 @@
 .sidebar-overlay {
   display: none;
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 250px;
   background: rgba(0, 0, 0, 0.55);
-  z-index: 150;
-  pointer-events: none;
+  z-index: 250;
 }
 
 @media (max-width: 1024px) {
@@ -384,19 +389,18 @@
 @media (max-width: 768px) {
   .app-container { flex-direction: column; }
   .sidebar.is-visible {
-    display: flex;
+    display: none;
     width: 250px;
-    transform: translateX(-100%);
     box-shadow: 10px 0 30px rgba(0,0,0,0.65);
-    z-index: 200;
+    z-index: 300;
     pointer-events: auto;
   }
   .sidebar.is-visible.open {
-    transform: translateX(0);
+    display: flex;
+    transform: none;
   }
   .sidebar-overlay.open {
     display: block;
-    pointer-events: auto;
   }
   .main-content,
   .main-content.no-sidebar {
@@ -421,7 +425,7 @@
 <div class="app-container">
 
   <!-- ===================== SIDEBAR ===================== -->
-  <aside class="sidebar" id="sidebar">
+  <aside class="sidebar" id="sidebar" onclick="event.stopPropagation()">
     <button type="button" onclick="selectNavView('dashboard', event)" class="logo">
       <span class="logo-mark">◈</span>
       <span>zyxz</span>otp
@@ -474,7 +478,7 @@
 
     <!-- Topbar Mobile -->
     <div class="topbar-mobile" id="topbarMobile">
-      <button type="button" class="btn btn-ghost" onclick="openSidebar()" aria-label="Buka Menu" style="width: 42px; height: 42px; padding: 0;">
+      <button type="button" class="btn btn-ghost" onclick="openSidebar(event)" aria-label="Buka Menu" style="width: 42px; height: 42px; padding: 0;">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
       </button>
       <div class="logo" style="font-size: 1.1rem; padding: 0; margin: 0;">
@@ -809,10 +813,15 @@
       }
   });
 
-  function openSidebar() {
+  function openSidebar(event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebarOverlay');
     if (!sidebar || !overlay) return;
+    sidebar.classList.add('is-visible');
     sidebar.classList.add('open');
     overlay.classList.add('open');
   }
