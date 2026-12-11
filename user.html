@@ -373,6 +373,29 @@
   overflow: hidden;
 }
 
+.tier-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.09);
+  background: rgba(4, 9, 20, .72);
+  color: #cbd5e1;
+  text-align: left;
+  transition: border-color .15s, background-color .15s;
+}
+.tier-item:hover {
+  border-color: rgba(255,255,255,.24);
+}
+.tier-item.active {
+  background: rgba(59, 130, 246, .16);
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
 /* OVERLAY KHUSUS MOBILE */
 .sidebar-overlay {
   display: none;
@@ -630,11 +653,14 @@
               </div>
             </div>
 
-            <div id="priceInfoCard" class="bg-black/30 p-4 rounded-xl border border-white/10 space-y-2.5" style="display:none;">
+            <div id="priceInfoCard" class="bg-black/30 p-4 rounded-xl border border-white/10 space-y-3" style="display:none;">
               <div class="flex justify-between items-center text-xs">
-                <span class="text-gray-400">Available Stock</span>
-                <span id="dispStock" class="font-mono font-bold bg-[#040914] border border-white/10 px-2.5 py-1 rounded-md text-white">0</span>
+                <span class="text-gray-400">Pilihan Stok & Harga</span>
+                <span id="dispStock" class="font-mono font-bold bg-[#040914] border border-white/10 px-2.5 py-1 rounded-md text-white">0 pcs</span>
               </div>
+
+              <div id="priceTierList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+
               <div class="flex justify-between items-center pt-2.5 border-t border-white/10">
                 <span class="text-gray-400 text-sm font-medium">Total Price</span>
                 <span id="dispFinalPrice" class="font-mono font-bold text-emerald-400 text-xl">Rp 0</span>
@@ -814,6 +840,8 @@
   let stateCountry = '';
   let stateOperator = '';
   let selectedProductTier = null;
+  let priceTierOptions = [];
+  let selectedTierIndex = 0;
 
   document.addEventListener('click', (e) => {
       if (!e.target.closest('.dropdown-container')) {
@@ -1172,27 +1200,84 @@
       } catch(e) {}
   }
 
+  function renderPriceTierList(tiers) {
+      const listEl = document.getElementById('priceTierList');
+      priceTierOptions = Array.isArray(tiers) ? tiers : [];
+
+      if (!listEl) return;
+      if (priceTierOptions.length === 0) {
+          selectedProductTier = null;
+          listEl.innerHTML = `<div class="text-xs text-gray-500 text-center py-3">Stok kosong.</div>`;
+          document.getElementById('dispStock').innerText = '0 pcs';
+          document.getElementById('dispFinalPrice').innerText = 'Out of Stock';
+          return;
+      }
+
+      if (selectedTierIndex < 0 || selectedTierIndex >= priceTierOptions.length) {
+          selectedTierIndex = 0;
+      }
+
+      const serviceName = escapeHtml(document.getElementById('label-service')?.innerText || 'Service');
+      listEl.innerHTML = priceTierOptions.map((tier, idx) => {
+          const avail = Number(tier.available || 0);
+          const price = Number(tier.user_price || 0);
+          const opLabel = tier.operator_name ? ` · ${escapeHtml(tier.operator_name)}` : '';
+          return `
+              <button type="button" onclick="selectPriceTier(${idx})" class="tier-item ${idx === selectedTierIndex ? 'active' : ''}">
+                  <span class="text-xs sm:text-sm font-semibold truncate">${serviceName}${opLabel}</span>
+                  <span class="text-xs font-mono text-gray-400 shrink-0">${avail.toLocaleString('id-ID')} avail</span>
+                  <span class="text-xs sm:text-sm font-mono font-bold text-emerald-400 shrink-0">Rp ${price.toLocaleString('id-ID')}</span>
+              </button>
+          `;
+      }).join('');
+
+      selectPriceTier(selectedTierIndex);
+  }
+
+  function selectPriceTier(idx) {
+      const tier = priceTierOptions[idx];
+      if (!tier) return;
+      selectedTierIndex = idx;
+      selectedProductTier = tier;
+
+      const avail = Number(tier.available || 0);
+      const price = Number(tier.user_price || 0);
+      document.getElementById('dispStock').innerText = `${avail.toLocaleString('id-ID')} pcs`;
+      document.getElementById('dispFinalPrice').innerText = `Rp ${price.toLocaleString('id-ID')}`;
+
+      document.querySelectorAll('#priceTierList > .tier-item').forEach((btn, i) => {
+          btn.classList.toggle('active', i === idx);
+      });
+  }
+
   async function calculateBestPrice() {
       const card = document.getElementById('priceInfoCard');
       if (!stateCountry || !stateService) return card.style.display = 'none';
       card.style.display = 'block';
+      selectedTierIndex = 0;
       document.getElementById('dispFinalPrice').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-sm"></i>';
 
-      let url = `${BACKEND_URL}/api/price-estimate?country_id=${stateCountry}&platform_id=${stateService}`;
+      let url = `${BACKEND_URL}/api/price-list?country_id=${stateCountry}&platform_id=${stateService}&sort=price_asc&limit=100`;
       if (stateOperator) url += `&operator_id=${stateOperator}`;
 
       try {
           const res = await fetch(url).then(r => r.json());
-          if (res.success) {
-              selectedProductTier = res.data;
-              document.getElementById('dispStock').innerText = `${res.data.available} pcs`;
-              document.getElementById('dispFinalPrice').innerText = `Rp ${res.data.user_price.toLocaleString('id-ID')}`;
-          } else {
-              document.getElementById('dispStock').innerText = '0 pcs';
-              document.getElementById('dispFinalPrice').innerText = 'Out of Stock';
-              selectedProductTier = null;
+          if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+              renderPriceTierList(res.data);
+              return;
           }
-      } catch(e) {}
+
+          let estUrl = `${BACKEND_URL}/api/price-estimate?country_id=${stateCountry}&platform_id=${stateService}`;
+          if (stateOperator) estUrl += `&operator_id=${stateOperator}`;
+          const estRes = await fetch(estUrl).then(r => r.json());
+          if (estRes.success && estRes.data) {
+              renderPriceTierList([estRes.data]);
+          } else {
+              renderPriceTierList([]);
+          }
+      } catch(e) {
+          renderPriceTierList([]);
+      }
   }
 
   async function executeOrderNokos() {
@@ -1211,7 +1296,8 @@
                   uid: currentUserData.uid, 
                   country_id: stateCountry,
                   platform_id: stateService,
-                  operator_id: stateOperator || null
+                  operator_id: stateOperator || null,
+                  catalog_product_id: selectedProductTier.catalog_product_id || null
               })
           }).then(r => r.json());
 
