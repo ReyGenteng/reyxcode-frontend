@@ -38,7 +38,6 @@
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
-    overflow-x: hidden;
     width: 100%;
   }
   body {
@@ -374,7 +373,8 @@
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.55);
-  z-index: 100;
+  z-index: 150;
+  pointer-events: none;
 }
 
 @media (max-width: 1024px) {
@@ -387,13 +387,16 @@
     display: flex;
     width: 250px;
     transform: translateX(-100%);
-    box-shadow: 10px 0 30px rgba(0,0,0,0.6);
+    box-shadow: 10px 0 30px rgba(0,0,0,0.65);
+    z-index: 200;
+    pointer-events: auto;
   }
   .sidebar.is-visible.open {
     transform: translateX(0);
   }
   .sidebar-overlay.open {
     display: block;
+    pointer-events: auto;
   }
   .main-content,
   .main-content.no-sidebar {
@@ -419,33 +422,33 @@
 
   <!-- ===================== SIDEBAR ===================== -->
   <aside class="sidebar" id="sidebar">
-    <button type="button" onclick="selectNavView('dashboard')" class="logo">
+    <button type="button" onclick="selectNavView('dashboard', event)" class="logo">
       <span class="logo-mark">◈</span>
       <span>zyxz</span>otp
     </button>
 
     <nav class="nav-menu" aria-label="Menu Utama">
-      <button type="button" onclick="selectNavView('dashboard')" class="nav-item active" id="nav-dashboard">
+      <button type="button" onclick="selectNavView('dashboard', event)" class="nav-item active" id="nav-dashboard">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>
         Dashboard
       </button>
-      <button type="button" onclick="selectNavView('deposit')" class="nav-item" id="nav-deposit">
+      <button type="button" onclick="selectNavView('deposit', event)" class="nav-item" id="nav-deposit">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg></span>
         Deposit Saldo
       </button>
-      <button type="button" onclick="selectNavView('transactions')" class="nav-item" id="nav-transactions">
+      <button type="button" onclick="selectNavView('transactions', event)" class="nav-item" id="nav-transactions">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>
         Transactions
       </button>
-      <button type="button" onclick="selectNavView('support')" class="nav-item" id="nav-support">
+      <button type="button" onclick="selectNavView('support', event)" class="nav-item" id="nav-support">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span>
         Support Ticket
       </button>
-      <button type="button" onclick="selectNavView('faq')" class="nav-item" id="nav-faq">
+      <button type="button" onclick="selectNavView('faq', event)" class="nav-item" id="nav-faq">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path></svg></span>
         FAQ
       </button>
-      <button type="button" onclick="selectNavView('account')" class="nav-item" id="nav-account">
+      <button type="button" onclick="selectNavView('account', event)" class="nav-item" id="nav-account">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>
         Account Settings
       </button>
@@ -538,7 +541,7 @@
           <h1>Ringkasan Dasbor</h1>
           <p>Selamat datang kembali, <span id="welcomeUsername" class="text-blue-400 font-semibold">User</span>. Pantau nomor dan OTP kamu di sini.</p>
         </div>
-        <button type="button" onclick="selectNavView('deposit')" class="btn btn-primary">
+        <button type="button" onclick="selectNavView('deposit', event)" class="btn btn-primary">
           <i class="fa-solid fa-wallet"></i> Deposit Saldo
         </button>
       </div>
@@ -655,7 +658,7 @@
           <h1>Deposit Saldo</h1>
           <p>Buat tiket permintaan deposit dan chat dengan admin untuk pembayaran QRIS.</p>
         </div>
-        <button type="button" onclick="selectNavView('dashboard')" class="btn btn-ghost">← Dashboard</button>
+        <button type="button" onclick="selectNavView('dashboard', event)" class="btn btn-ghost">← Dashboard</button>
       </div>
 
       <div class="widget">
@@ -688,7 +691,7 @@
           <h1>Transactions History</h1>
           <p>Riwayat order dan transaksi selesai/dibatalkan.</p>
         </div>
-        <button type="button" onclick="selectNavView('dashboard')" class="btn btn-ghost">← Kembali</button>
+        <button type="button" onclick="selectNavView('dashboard', event)" class="btn btn-ghost">← Kembali</button>
       </div>
       <div class="widget">
         <div class="widget-body" style="padding-top: 24px;">
@@ -706,7 +709,7 @@
           <h1>Support Center</h1>
           <p>Butuh bantuan? Kirim tiket ke admin kami.</p>
         </div>
-        <button type="button" onclick="selectNavView('dashboard')" class="btn btn-ghost">← Kembali</button>
+        <button type="button" onclick="selectNavView('dashboard', event)" class="btn btn-ghost">← Kembali</button>
       </div>
       <div class="widgets-row" style="grid-template-columns: 1fr;">
         <div class="widget">
@@ -733,7 +736,7 @@
           <h1>Account Settings</h1>
           <p>Kelola keamanan akun Anda.</p>
         </div>
-        <button type="button" onclick="selectNavView('dashboard')" class="btn btn-ghost">← Kembali</button>
+        <button type="button" onclick="selectNavView('dashboard', event)" class="btn btn-ghost">← Kembali</button>
       </div>
       <div class="widget">
         <div class="widget-body" style="display:flex; flex-direction:column; gap:16px; padding-top:24px;">
@@ -757,7 +760,7 @@
           <h1>FAQ</h1>
           <p>Pertanyaan yang sering diajukan.</p>
         </div>
-        <button type="button" onclick="selectNavView('dashboard')" class="btn btn-ghost">← Kembali</button>
+        <button type="button" onclick="selectNavView('dashboard', event)" class="btn btn-ghost">← Kembali</button>
       </div>
       <div class="widget">
         <div class="widget-body" style="display:flex; flex-direction:column; gap:16px; padding-top:24px;">
@@ -864,7 +867,11 @@
       if (viewName === 'transactions' && currentUserData) pollActiveOrders();
   }
 
-  function selectNavView(viewName) {
+  function selectNavView(viewName, event) {
+      if (event) {
+          event.preventDefault();
+          event.stopPropagation();
+      }
       closeSidebar();
       switchView(viewName);
   }
