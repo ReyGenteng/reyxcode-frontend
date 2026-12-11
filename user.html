@@ -1159,13 +1159,18 @@
   function selectOption(type, value, label) {
       document.getElementById(`dropdown-${type}`).style.display = 'none';
       document.getElementById(`label-${type}`).innerText = label;
-      
+
       if (type === 'service') stateService = value;
       if (type === 'country') stateCountry = value;
       if (type === 'operator') stateOperator = value;
 
-      if (type === 'service' || type === 'country') fetchOperatorsData();
-      if (type === 'operator') calculateBestPrice();
+      if (type === 'service' || type === 'country') {
+          fetchOperatorsData();
+          calculateBestPrice();
+      }
+      if (type === 'operator') {
+          calculateBestPrice();
+      }
   }
 
   async function fetchKatalogData() {
@@ -1196,18 +1201,17 @@
           document.getElementById('list-operator').innerHTML = htmlOp;
           stateOperator = ''; 
           document.getElementById('label-operator').innerText = 'Any Operator (Cheapest)';
-          calculateBestPrice();
       } catch(e) {}
   }
 
-  function renderPriceTierList(tiers) {
+  function renderPriceTierList(tiers, emptyMessage = 'Stok kosong.') {
       const listEl = document.getElementById('priceTierList');
       priceTierOptions = Array.isArray(tiers) ? tiers : [];
 
       if (!listEl) return;
       if (priceTierOptions.length === 0) {
           selectedProductTier = null;
-          listEl.innerHTML = `<div class="text-xs text-gray-500 text-center py-3">Stok kosong.</div>`;
+          listEl.innerHTML = `<div class="text-xs text-amber-300 text-center py-3">${escapeHtml(emptyMessage)}</div>`;
           document.getElementById('dispStock').innerText = '0 pcs';
           document.getElementById('dispFinalPrice').innerText = 'Out of Stock';
           return;
@@ -1219,8 +1223,8 @@
 
       const serviceName = escapeHtml(document.getElementById('label-service')?.innerText || 'Service');
       listEl.innerHTML = priceTierOptions.map((tier, idx) => {
-          const avail = Number(tier.available || 0);
-          const price = Number(tier.user_price || 0);
+          const avail = Number(tier.available ?? tier.stock ?? 0);
+          const price = Number(tier.user_price ?? 0);
           const opLabel = tier.operator_name ? ` · ${escapeHtml(tier.operator_name)}` : '';
           return `
               <button type="button" onclick="selectPriceTier(${idx})" class="tier-item ${idx === selectedTierIndex ? 'active' : ''}">
@@ -1240,8 +1244,8 @@
       selectedTierIndex = idx;
       selectedProductTier = tier;
 
-      const avail = Number(tier.available || 0);
-      const price = Number(tier.user_price || 0);
+      const avail = Number(tier.available ?? tier.stock ?? 0);
+      const price = Number(tier.user_price ?? 0);
       document.getElementById('dispStock').innerText = `${avail.toLocaleString('id-ID')} pcs`;
       document.getElementById('dispFinalPrice').innerText = `Rp ${price.toLocaleString('id-ID')}`;
 
@@ -1252,31 +1256,57 @@
 
   async function calculateBestPrice() {
       const card = document.getElementById('priceInfoCard');
-      if (!stateCountry || !stateService) return card.style.display = 'none';
-      card.style.display = 'block';
+      const listEl = document.getElementById('priceTierList');
+      if (!stateCountry || !stateService) {
+          if (card) card.style.display = 'none';
+          return;
+      }
+
+      if (card) card.style.display = 'block';
+      if (listEl) {
+          listEl.innerHTML = `<div class="text-xs text-gray-400 text-center py-3"><i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Memuat daftar harga...</div>`;
+      }
       selectedTierIndex = 0;
       document.getElementById('dispFinalPrice').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-sm"></i>';
 
-      let url = `${BACKEND_URL}/api/price-list?country_id=${stateCountry}&platform_id=${stateService}&sort=price_asc&limit=100`;
-      if (stateOperator) url += `&operator_id=${stateOperator}`;
+      const params = new URLSearchParams({
+          country_id: stateCountry,
+          platform_id: stateService,
+          sort: 'price_asc',
+          limit: '100'
+      });
+      if (stateOperator) params.set('operator_id', stateOperator);
 
       try {
-          const res = await fetch(url).then(r => r.json());
-          if (res.success && Array.isArray(res.data) && res.data.length > 0) {
-              renderPriceTierList(res.data);
+          const listResp = await fetch(`${BACKEND_URL}/api/price-list?${params.toString()}`);
+          const listJson = await listResp.json().catch(() => null);
+          console.log('[price-list response]', listResp.status, listJson);
+
+          if (listResp.ok && listJson && listJson.success && Array.isArray(listJson.data) && listJson.data.length > 0) {
+              renderPriceTierList(listJson.data);
               return;
           }
 
-          let estUrl = `${BACKEND_URL}/api/price-estimate?country_id=${stateCountry}&platform_id=${stateService}`;
-          if (stateOperator) estUrl += `&operator_id=${stateOperator}`;
-          const estRes = await fetch(estUrl).then(r => r.json());
-          if (estRes.success && estRes.data) {
-              renderPriceTierList([estRes.data]);
-          } else {
-              renderPriceTierList([]);
+          const estParams = new URLSearchParams({
+              country_id: stateCountry,
+              platform_id: stateService
+          });
+          if (stateOperator) estParams.set('operator_id', stateOperator);
+
+          const estResp = await fetch(`${BACKEND_URL}/api/price-estimate?${estParams.toString()}`);
+          const estJson = await estResp.json().catch(() => null);
+          console.log('[price-estimate response]', estResp.status, estJson);
+
+          if (estResp.ok && estJson && estJson.success && estJson.data) {
+              renderPriceTierList([estJson.data]);
+              return;
           }
-      } catch(e) {
-          renderPriceTierList([]);
+
+          const errMsg = listJson?.error?.message || estJson?.error?.message || `Gagal memuat list (HTTP ${listResp.status})`;
+          renderPriceTierList([], errMsg);
+      } catch (e) {
+          console.error('[calculateBestPrice error]', e);
+          renderPriceTierList([], `Error koneksi: ${e.message}`);
       }
   }
 
