@@ -33,22 +33,25 @@
   --sidebar-w: 260px;
 }
 
-*{margin:0;padding:0;box-sizing:border-box}
-
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%; overflow-x:hidden; width:100%;}
-body{
-  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
-  background:var(--bg);
-  color:var(--text);
-  line-height:1.6;
-  overflow-x:hidden;
-  width:100%;
-  -webkit-font-smoothing:antialiased;
+@layer base {
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%; overflow-x:hidden; width:100%;}
+  body{
+    margin:0;
+    padding:0;
+    font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.6;
+    overflow-x:hidden;
+    width:100%;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{text-decoration:none;color:inherit}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
 }
 
 ::selection{background:rgba(59,130,246,.35);color:#fff}
-a{text-decoration:none;color:inherit}
-button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
 
 ::-webkit-scrollbar{width:8px;height:8px;}
 ::-webkit-scrollbar-track{background:var(--bg)}
@@ -86,7 +89,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   flex-direction: column;
   padding: 24px 16px;
   z-index: 100;
-  transition: transform 0.3s ease;
+  transition: transform 0.25s ease;
 }
 
 .logo {
@@ -117,6 +120,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   flex: 1;
 }
 .nav-item {
+  width: 100%;
+  text-align: left;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -138,6 +143,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 }
 .nav-icon {
   width: 20px; height: 20px;
+  flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
 }
 .nav-icon svg { width: 100%; height: 100%; stroke-width: 2; }
@@ -163,24 +169,26 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   display: grid; place-items: center;
   font-weight: 700; font-size: .9rem;
   color: #fff;
+  flex-shrink: 0;
 }
-.user-info { flex: 1; overflow: hidden; }
+.user-info { flex: 1; min-width: 0; overflow: hidden; }
 .user-info b { display: block; font-size: .85rem; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .user-info span { font-size: .75rem; color: var(--muted); }
 
 /* MAIN CONTENT */
 .main-content {
-  flex: 1;
+  width: calc(100% - var(--sidebar-w));
+  min-width: 0;
   margin-left: var(--sidebar-w);
   padding: 32px 40px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   gap: 28px;
-  max-width: 100%;
 }
 
 .main-content.no-sidebar {
+  width: 100%;
   margin-left: 0;
 }
 
@@ -347,7 +355,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.25s ease, visibility 0.25s ease;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 .sidebar-overlay.open {
   opacity: 1;
@@ -370,11 +378,13 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     z-index: 100;
   }
   .sidebar.open { transform: translateX(0); }
-  .main-content {
+  .main-content,
+  .main-content.no-sidebar {
+    width: 100%;
     margin-left: 0;
     padding: 20px 16px;
   }
-  .topbar-mobile { display: flex; }
+  .main-content.is-logged-in .topbar-mobile { display: flex; }
   .stats-grid { grid-template-columns: 1fr; }
   .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
 }
@@ -390,36 +400,36 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
   <!-- ===================== SIDEBAR ===================== -->
   <aside class="sidebar" id="sidebar" style="display:none;">
-    <a href="javascript:void(0)" onclick="switchView('dashboard')" class="logo">
+    <button type="button" onclick="switchView('dashboard')" class="logo">
       <span class="logo-mark">◈</span>
       <span>zyxz</span>otp
-    </a>
+    </button>
 
-    <nav class="nav-menu">
-      <a href="javascript:void(0)" onclick="switchView('dashboard')" class="nav-item active" id="nav-dashboard">
+    <nav class="nav-menu" aria-label="Menu Utama">
+      <button type="button" onclick="switchView('dashboard')" class="nav-item active" id="nav-dashboard">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>
         Dashboard
-      </a>
-      <a href="javascript:void(0)" onclick="switchView('deposit')" class="nav-item" id="nav-deposit">
+      </button>
+      <button type="button" onclick="switchView('deposit')" class="nav-item" id="nav-deposit">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg></span>
         Deposit Saldo
-      </a>
-      <a href="javascript:void(0)" onclick="switchView('transactions')" class="nav-item" id="nav-transactions">
+      </button>
+      <button type="button" onclick="switchView('transactions')" class="nav-item" id="nav-transactions">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>
         Transactions
-      </a>
-      <a href="javascript:void(0)" onclick="switchView('support')" class="nav-item" id="nav-support">
+      </button>
+      <button type="button" onclick="switchView('support')" class="nav-item" id="nav-support">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span>
         Support Ticket
-      </a>
-      <a href="javascript:void(0)" onclick="switchView('faq')" class="nav-item" id="nav-faq">
+      </button>
+      <button type="button" onclick="switchView('faq')" class="nav-item" id="nav-faq">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path></svg></span>
         FAQ
-      </a>
-      <a href="javascript:void(0)" onclick="switchView('account')" class="nav-item" id="nav-account">
+      </button>
+      <button type="button" onclick="switchView('account')" class="nav-item" id="nav-account">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>
         Account Settings
-      </a>
+      </button>
     </nav>
 
     <div class="sidebar-footer" id="sidebarFooterUser" style="display:none;">
@@ -430,7 +440,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           <span id="navSaldo" style="color: var(--accent-2); font-family: monospace; font-weight: 700;">Rp 0</span>
         </div>
       </div>
-      <button type="button" onclick="auth.signOut()" class="nav-item" style="margin-top: 12px; color: #f87171; width:100%;">
+      <button type="button" onclick="auth.signOut()" class="nav-item" style="margin-top: 12px; color: #f87171;">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg></span>
         Keluar
       </button>
@@ -441,8 +451,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   <main class="main-content no-sidebar" id="mainContent">
     
     <!-- Topbar Mobile -->
-    <div class="topbar-mobile" id="topbarMobile" style="display:none;">
-      <button type="button" class="btn btn-ghost" onclick="toggleSidebar()" style="width: 40px; height: 40px; padding:0;">
+    <div class="topbar-mobile" id="topbarMobile">
+      <button type="button" class="btn btn-ghost" onclick="toggleSidebar()" aria-label="Buka Menu" style="width: 40px; height: 40px; padding:0;">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
       </button>
       <div class="logo" style="font-size: 1.1rem; padding: 0; margin:0;">
@@ -476,7 +486,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
             </div>
             <input type="password" id="authPass" required placeholder="••••••••" class="form-input">
           </div>
-          <button type="submit" id="btnAuth" class="btn btn-primary w-full py-3.5 mt-2" style="width:100%;">Continue</button>
+          <button type="submit" id="btnAuth" class="btn btn-primary w-full py-3.5 mt-2">Continue</button>
         </form>
 
         <div class="relative my-6 flex items-center justify-center">
@@ -485,7 +495,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           <div class="border-t border-white/10 w-full"></div>
         </div>
 
-        <button type="button" id="btnGoogleAuth" onclick="handleGoogleLogin()" class="btn btn-ghost w-full py-3.5 flex items-center justify-center gap-3" style="width:100%;">
+        <button type="button" id="btnGoogleAuth" onclick="handleGoogleLogin()" class="btn btn-ghost w-full py-3.5 flex items-center justify-center gap-3">
           <svg class="w-5 h-5" viewBox="0 0 24 24" width="20" height="20">
             <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
             <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
@@ -545,7 +555,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
             <!-- 1. SERVICE -->
             <div class="dropdown-container">
               <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">1. Select Service</label>
-              <button type="button" onclick="toggleCustomDropdown('dropdown-service')" class="form-input text-left flex justify-between items-center text-sm" style="width:100%;">
+              <button type="button" onclick="toggleCustomDropdown('dropdown-service')" class="form-input text-left flex justify-between items-center text-sm">
                 <span id="label-service" class="truncate text-gray-300">-- Choose Application --</span> 
                 <i class="fa-solid fa-chevron-down text-xs text-gray-500"></i>
               </button>
@@ -563,7 +573,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
             <!-- 2. COUNTRY -->
             <div class="dropdown-container">
               <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">2. Select Country</label>
-              <button type="button" onclick="toggleCustomDropdown('dropdown-country')" class="form-input text-left flex justify-between items-center text-sm" style="width:100%;">
+              <button type="button" onclick="toggleCustomDropdown('dropdown-country')" class="form-input text-left flex justify-between items-center text-sm">
                 <span id="label-country" class="truncate text-gray-300">-- Choose Country --</span> 
                 <i class="fa-solid fa-chevron-down text-xs text-gray-500"></i>
               </button>
@@ -581,7 +591,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
             <!-- 3. OPERATOR -->
             <div class="dropdown-container">
               <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">3. Operator (Optional)</label>
-              <button type="button" onclick="toggleCustomDropdown('dropdown-operator')" class="form-input text-left flex justify-between items-center text-sm" style="width:100%;">
+              <button type="button" onclick="toggleCustomDropdown('dropdown-operator')" class="form-input text-left flex justify-between items-center text-sm">
                 <span id="label-operator" class="truncate text-white">Any Operator (Cheapest)</span> 
                 <i class="fa-solid fa-chevron-down text-xs text-gray-500"></i>
               </button>
@@ -604,7 +614,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
               </div>
             </div>
 
-            <button type="button" id="btnOrderNokos" onclick="executeOrderNokos()" class="btn btn-primary w-full py-3.5 mt-2" style="width:100%;">
+            <button type="button" id="btnOrderNokos" onclick="executeOrderNokos()" class="btn btn-primary w-full py-3.5 mt-2">
               <span>Place Order</span> <i class="fa-solid fa-arrow-right"></i>
             </button>
           </div>
@@ -637,7 +647,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <button type="button" onclick="switchView('dashboard')" class="btn btn-ghost">← Dashboard</button>
       </div>
 
-      <!-- Form Buat Deposit Baru -->
       <div class="widget">
         <div class="widget-header"><h3>Buat Permintaan Deposit</h3></div>
         <div class="widget-body" style="padding-top:20px;">
@@ -651,7 +660,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         </div>
       </div>
 
-      <!-- Daftar Tiket / Chat Deposit -->
       <div class="widget">
         <div class="widget-header"><h3>Riwayat & Chat Deposit</h3></div>
         <div class="widget-body" style="padding-top:20px;">
@@ -798,7 +806,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   function syncNavVisibility(isLoggedIn) {
     const sidebarEl = document.getElementById('sidebar');
     const overlayEl = document.getElementById('sidebarOverlay');
-    const mobileTopbarEl = document.getElementById('topbarMobile');
     const mainContentEl = document.getElementById('mainContent');
 
     if (!isLoggedIn) {
@@ -809,20 +816,16 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       if (overlayEl) {
         overlayEl.classList.remove('open');
       }
-      if (mobileTopbarEl) {
-        mobileTopbarEl.style.display = 'none';
-      }
       if (mainContentEl) {
+        mainContentEl.classList.remove('is-logged-in');
         mainContentEl.classList.add('no-sidebar');
       }
     } else {
       if (sidebarEl) {
         sidebarEl.style.display = 'flex';
       }
-      if (mobileTopbarEl) {
-        mobileTopbarEl.style.display = 'flex';
-      }
       if (mainContentEl) {
+        mainContentEl.classList.add('is-logged-in');
         mainContentEl.classList.remove('no-sidebar');
       }
     }
@@ -1290,7 +1293,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
               const isHistory = status === 'CANCELED' || status === 'COMPLETED' || status === 'EXPIRED';
               const target = isHistory ? histContainer : actContainer;
-              if (!target) return;
+              if (!target) continue;
 
               const remMinutes = Math.max(0, Math.floor(remainingMs / 60000));
               const remSeconds = Math.max(0, Math.floor((remainingMs % 60000) / 1000));
@@ -1377,7 +1380,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       }
   }
 
-  /* --- DEPOSIT & CHAT SYSTEM --- */
   async function handleCreateDeposit(e) {
       e.preventDefault();
       const amount = parseInt(document.getElementById('depositAmount').value);
