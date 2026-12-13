@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAQ — zyxzotp | Jasa OTP, Nomor Virtual &amp; Verifikasi SMS</title>
+<meta name="description" content="Pertanyaan yang sering diajukan seputar zyxzotp: cara daftar, beli nomor virtual, terima OTP, keamanan &amp; privasi, refund, serta pemecahan masalah.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ===================== VARIABEL & RESET ===================== */
+:root{
+  --bg:#040914;
+  --bg-soft:#081020;
+  --card:rgba(255,255,255,.035);
+  --border:rgba(255,255,255,.08);
+  --border-hover:rgba(59,130,246,.45);
+  --text:#e2e8f0;
+  --muted:#94a3b8;
+  --accent:#3b82f6;
+  --accent-2:#06b6d4;
+  --grad:linear-gradient(135deg,#2563eb 0%,#3b82f6 50%,#06b6d4 100%);
+  --radius:18px;
+  --container:1180px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%; overflow-x:hidden; width:100%;}
+body{
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.65;
+  overflow-x:hidden;
+  width:100%;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+
+::selection{background:rgba(59,130,246,.35);color:#fff}
+a{text-decoration:none;color:inherit}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;-webkit-tap-highlight-color:transparent}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#1e293b;border-radius:20px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:#334155}
+
+/* ===================== BACKGROUND GLOW ===================== */
+.glow{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(650px 420px at 12% -5%, rgba(59,130,246,.25), transparent 70%),
+    radial-gradient(700px 500px at 88% 8%, rgba(6,182,212,.15), transparent 70%),
+    radial-gradient(600px 600px at 50% 105%, rgba(37,99,235,.10), transparent 70%);
+}
+
+.glow::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, #000 20%, transparent 75%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, #000 20%, transparent 75%);
+}
+
+/* ===================== LAYOUT ===================== */
+.container{
+  width:100%;
+  max-width:var(--container);
+  margin-inline:auto;
+  padding-inline:22px;
+}
+
+main,header,footer{position:relative;z-index:1}
+
+section{padding:76px 0}
+
+/* ===================== NAVBAR ===================== */
+.nav{
+  position:sticky;
+  top:0;
+  z-index:50;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  background:rgba(4,9,20,.6);
+  border-bottom:1px solid transparent;
+  transition:border-color .3s ease, background .3s ease;
+}
+.nav.scrolled{
+  border-bottom-color:var(--border);
+  background:rgba(4,9,20,.85);
+}
+
+.nav-inner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  height:72px;
+}
+
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:800;
+  font-size:1.15rem;
+  letter-spacing:-.02em;
+  flex-shrink:0;
+}
+.logo-mark{
+  width:34px;height:34px;
+  border-radius:10px;
+  background:var(--grad);
+  display:grid;
+  place-items:center;
+  font-size:.95rem;
+  box-shadow:0 8px 24px -8px rgba(59,130,246,.9);
+}
+.logo span{color:var(--accent-2)}
+
+.nav-links{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.nav-links a{
+  padding:8px 14px;
+  border-radius:10px;
+  font-size:.9rem;
+  font-weight:500;
+  color:var(--muted);
+  transition:color .2s, background .2s;
+}
+.nav-links a:hover,
+.nav-links a.active{color:var(--text);background:rgba(255,255,255,.06)}
+
+.nav-actions{display:flex;align-items:center;gap:12px}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:11px 20px;
+  border-radius:12px;
+  font-size:.9rem;
+  font-weight:600;
+  white-space:nowrap;
+  transition:transform .2s ease, box-shadow .25s ease, background .2s, border-color .2s;
+}
+.btn-primary{
+  background:var(--grad);
+  color:#fff;
+  box-shadow:0 12px 30px -12px rgba(59,130,246,.95);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 40px -14px rgba(59,130,246,1)}
+
+.btn-ghost{
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.03);
+  color:var(--text);
+}
+.btn-ghost:hover{border-color:var(--border-hover);background:rgba(59,130,246,.08);transform:translateY(-2px)}
+
+.btn-lg{padding:15px 28px;font-size:1rem;border-radius:14px}
+
+.nav .btn{padding:9px 18px}
+.nav .nav-login{display:inline-flex}
+
+/* Hamburger */
+.burger{
+  display:none;
+  width:42px;height:42px;
+  border-radius:11px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.03);
+  place-items:center;
+}
+.burger span{
+  display:block;
+  width:18px;height:2px;
+  background:var(--text);
+  border-radius:2px;
+  position:relative;
+  transition:transform .3s;
+}
+.burger span::before,.burger span::after{
+  content:'';position:absolute;left:0;
+  width:18px;height:2px;background:var(--text);border-radius:2px;
+  transition:transform .3s, opacity .3s;
+}
+.burger span::before{top:-6px}
+.burger span::after{top:6px}
+.burger.open span{transform:rotate(45deg)}
+.burger.open span::before{transform:rotate(-90deg) translateX(6px)}
+.burger.open span::after{opacity:0}
+
+/* ===================== FAQ HERO & KATEGORI ===================== */
+.faq-hero{
+  padding:72px 0 36px;
+  text-align:center;
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:7px 15px 7px 9px;
+  border-radius:100px;
+  border:1px solid rgba(59,130,246,.35);
+  background:rgba(59,130,246,.10);
+  font-size:.8rem;
+  font-weight:600;
+  color:#93c5fd;
+  margin-bottom:20px;
+}
+.pulse{
+  width:8px;height:8px;
+  border-radius:50%;
+  background:var(--accent-2);
+  position:relative;
+  flex-shrink:0;
+}
+.pulse::after{
+  content:'';
+  position:absolute;inset:0;
+  border-radius:50%;
+  background:var(--accent-2);
+  animation:ping 1.8s cubic-bezier(0,0,.2,1) infinite;
+}
+@keyframes ping{75%,100%{transform:scale(3);opacity:0}}
+
+.faq-hero h1{
+  font-size:clamp(2.1rem,4.4vw,3.3rem);
+  line-height:1.12;
+  letter-spacing:-.035em;
+  font-weight:800;
+  margin-bottom:16px;
+}
+.faq-hero h1 .grad{
+  background:var(--grad);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.faq-hero p.lead{
+  max-width:640px;
+  margin:0 auto 28px;
+  color:var(--muted);
+  font-size:1rem;
+}
+
+.faq-pills{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:10px;
+}
+.faq-pill{
+  padding:9px 16px;
+  border-radius:100px;
+  border:1px solid var(--border);
+  background:var(--card);
+  color:var(--muted);
+  font-size:.84rem;
+  font-weight:600;
+  transition:border-color .2s, background .2s, color .2s, transform .2s;
+}
+.faq-pill:hover,
+.faq-pill.active{
+  border-color:var(--border-hover);
+  background:rgba(59,130,246,.14);
+  color:#fff;
+  transform:translateY(-1px);
+}
+
+/* ===================== SECTION HEADER & FAQ ACCORDION ===================== */
+.sec-head{
+  text-align:center;
+  max-width:640px;
+  margin:0 auto 36px;
+}
+.eyebrow{
+  display:inline-block;
+  font-size:.75rem;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--accent-2);
+  margin-bottom:10px;
+}
+.sec-head h2{
+  font-size:clamp(1.5rem,3.1vw,2.15rem);
+  line-height:1.2;
+  letter-spacing:-.03em;
+  font-weight:800;
+  margin-bottom:10px;
+}
+.sec-head p{color:var(--muted);font-size:.95rem}
+
+.faq-wrap{max-width:820px;margin-inline:auto;display:grid;gap:12px}
+details{
+  border-radius:14px;
+  border:1px solid var(--border);
+  background:var(--card);
+  transition:border-color .25s, background .25s;
+  overflow:hidden;
+}
+details[open]{
+  border-color:rgba(59,130,246,.4);
+  background:rgba(59,130,246,.05);
+}
+summary{
+  list-style:none;
+  cursor:pointer;
+  padding:18px 22px;
+  font-size:.95rem;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+summary::-webkit-details-marker{display:none}
+summary::after{
+  content:'+';
+  font-size:1.3rem;
+  font-weight:400;
+  color:var(--accent-2);
+  line-height:1;
+  transition:transform .28s ease;
+  flex-shrink:0;
+}
+details[open] summary::after{transform:rotate(45deg)}
+details p,
+details ul{
+  padding:0 22px 20px;
+  font-size:.89rem;
+  color:var(--muted);
+  line-height:1.7;
+}
+details ul{
+  padding-left:38px;
+  display:grid;
+  gap:6px;
+}
+
+/* ===================== CTA ===================== */
+.cta{
+  position:relative;
+  padding:60px 36px;
+  border-radius:28px;
+  text-align:center;
+  overflow:hidden;
+  border:1px solid rgba(59,130,246,.3);
+  background:
+    radial-gradient(600px 300px at 50% 0%, rgba(59,130,246,.28), transparent 70%),
+    linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01));
+}
+.cta::after{
+  content:'';
+  position:absolute;
+  inset:-1px;
+  border-radius:28px;
+  padding:1px;
+  background:linear-gradient(135deg,rgba(59,130,246,.6),transparent 40%,transparent 60%,rgba(6,182,212,.5));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  pointer-events:none;
+}
+.cta h2{
+  font-size:clamp(1.55rem,3.2vw,2.2rem);
+  letter-spacing:-.03em;
+  font-weight:800;
+  margin-bottom:12px;
+  position:relative;
+}
+.cta p{
+  color:var(--muted);
+  max-width:540px;
+  margin:0 auto 28px;
+  position:relative;
+}
+.cta-actions{
+  display:flex;gap:14px;justify-content:center;flex-wrap:wrap;
+  position:relative;
+}
+
+/* ===================== FOOTER ===================== */
+footer{
+  border-top:1px solid var(--border);
+  padding:56px 0 34px;
+  margin-top:20px;
+}
+.foot-grid{
+  display:grid;
+  grid-template-columns:1.6fr 1fr 1fr 1fr;
+  gap:40px;
+  margin-bottom:44px;
+}
+.foot-brand p{
+  font-size:.86rem;
+  color:var(--muted);
+  margin-top:16px;
+  max-width:280px;
+}
+.foot-col h4{
+  font-size:.8rem;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:#fff;
+  margin-bottom:16px;
+}
+.foot-col ul{list-style:none;display:grid;gap:11px}
+.foot-col a{
+  font-size:.87rem;
+  color:var(--muted);
+  transition:color .2s;
+}
+.foot-col a:hover{color:var(--accent-2)}
+
+.foot-bottom{
+  border-top:1px solid var(--border);
+  padding-top:24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  font-size:.82rem;
+  color:var(--muted);
+}
+.socials{display:flex;gap:10px}
+.socials a{
+  width:36px;height:36px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.03);
+  display:grid;place-items:center;
+  font-size:.85rem;
+  transition:border-color .2s, background .2s, transform .2s;
+}
+.socials a:hover{
+  border-color:var(--border-hover);
+  background:rgba(59,130,246,.12);
+  transform:translateY(-2px);
+}
+
+/* ===================== REVEAL ANIM ===================== */
+.reveal{
+  opacity:0;
+  transform:translateY(24px);
+  transition:opacity .75s cubic-bezier(.22,1,.36,1), transform .75s cubic-bezier(.22,1,.36,1);
+  transition-delay:var(--d,0s);
+}
+.reveal.in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:.01ms!important}
+  .reveal{opacity:1;transform:none}
+}
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width:980px){
+  .foot-grid{grid-template-columns:1fr 1fr;gap:32px}
+  .foot-brand{grid-column:1/-1}
+}
+
+@media (max-width:760px){
+  section{padding:60px 0}
+  .nav-links{
+    position:absolute;
+    top:72px;left:0;right:0;
+    flex-direction:column;
+    align-items:stretch;
+    gap:2px;
+    padding:14px 18px 20px;
+    background:rgba(4,9,20,.97);
+    backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+    transform:translateY(-12px);
+    opacity:0;
+    visibility:hidden;
+    transition:opacity .25s, transform .25s, visibility .25s;
+  }
+  .nav-links.open{opacity:1;visibility:visible;transform:none}
+  .nav-links a{padding:12px 14px;font-size:.95rem}
+  .burger{display:grid}
+  .nav .nav-login{display:none}
+  .nav-actions .btn-primary{display:none;}
+  .faq-hero{padding:52px 0 28px}
+  .cta{padding:44px 22px}
+}
+
+@media (max-width:520px){
+  .faq-pills{gap:8px}
+  .faq-pill{font-size:.8rem;padding:8px 13px}
+  .cta-actions{flex-direction:column;gap:10px}
+  .cta-actions .btn{width:100%}
+  .foot-grid{grid-template-columns:1fr}
+  .foot-bottom{justify-content:center;text-align:center}
+}
+</style>
+</head>
+
+<body>
+
+<div class="glow" aria-hidden="true"></div>
+
+<!-- ===================== NAVBAR ===================== -->
+<header class="nav" id="nav">
+  <div class="container nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark">◈</span>
+      <span>zyxz</span>otp
+    </a>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="/#fitur">Fitur</a>
+      <a href="/#cara">Cara Kerja</a>
+      <a href="/#layanan">Layanan</a>
+      <a href="/faq.html" class="active">FAQ</a>
+    </nav>
+
+    <div class="nav-actions">
+      <a href="/user.html" class="btn btn-ghost nav-login">Masuk</a>
+      <a href="/user.html#register" class="btn btn-primary">Mulai Sekarang</a>
+      <button type="button" class="burger" id="burger" aria-label="Buka menu" aria-expanded="false">
+        <span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===================== FAQ HERO ===================== -->
+  <section class="faq-hero">
+    <div class="container">
+      <div class="badge reveal">
+        <span class="pulse"></span>
+        Pusat Informasi · zyxzotp
+      </div>
+
+      <h1 class="reveal" style="--d:.06s">
+        Pertanyaan Umum (<span class="grad">FAQ</span>)
+      </h1>
+
+      <p class="lead reveal" style="--d:.12s">
+        Temukan jawaban seputar cara menggunakan zyxzotp, waktu tunggu OTP, refund otomatis, keamanan akun, serta pemecahan kendala umum.
+      </p>
+
+      <div class="faq-pills reveal" style="--d:.18s">
+        <a href="#umum-penggunaan" class="faq-pill active">Umum &amp; Penggunaan</a>
+        <a href="#otp-pesanan" class="faq-pill">OTP &amp; Pesanan</a>
+        <a href="#keamanan-privasi" class="faq-pill">Keamanan &amp; Privasi</a>
+        <a href="#pemecahan-masalah" class="faq-pill">Pemecahan Masalah</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 1. UMUM & PENGGUNAAN ===================== -->
+  <section id="umum-penggunaan" style="padding-top:24px">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Kategori 01</span>
+        <h2>Umum &amp; Penggunaan</h2>
+        <p>Panduan dasar mendaftar akun, memilih layanan, dan mulai menerima OTP di zyxzotp.</p>
+      </div>
+
+      <div class="faq-wrap">
+        <details class="reveal" style="--d:.03s" open>
+          <summary>Bagaimana cara mendaftar akun di zyxzotp?</summary>
+          <p>Daftar akun di zyxzotp hanya membutuhkan waktu singkat:</p>
+          <ul>
+            <li>Klik tombol <strong>Daftar / Mulai Sekarang</strong> di halaman login.</li>
+            <li>Masukkan alamat email aktif dan buat kata sandi (atau gunakan login Google jika tersedia).</li>
+            <li>Cek kotak masuk atau folder spam email kamu, lalu klik link verifikasi sebelum login.</li>
+          </ul>
+        </details>
+
+        <details class="reveal" style="--d:.06s">
+          <summary>Bagaimana alur memesan nomor dan menerima OTP di zyxzotp?</summary>
+          <p>Proses pemesanan di zyxzotp dirancang sederhana dalam beberapa langkah:</p>
+          <ul>
+            <li><strong>Pilih</strong> — Tentukan aplikasi/layanan dan negara yang kamu butuhkan di dashboard.</li>
+            <li><strong>Pesan</strong> — Beli nomor virtual menggunakan saldo akun zyxzotp kamu (harga &amp; stok tampil sebelum order).</li>
+            <li><strong>Terima OTP</strong> — Masukkan nomor ke aplikasi tujuan, lalu pantau kode verifikasi yang masuk ke dashboard.</li>
+          </ul>
+        </details>
+
+        <details class="reveal" style="--d:.09s">
+          <summary>Apakah saya bisa memesan beberapa layanan sekaligus?</summary>
+          <p>Ya. Saldo zyxzotp kamu berlaku untuk berbagai negara dan layanan yang tersedia di katalog, sehingga kamu bisa mengelola pesanan aktif sesuai kebutuhan.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 2. OTP & PESANAN ===================== -->
+  <section id="otp-pesanan">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Kategori 02</span>
+        <h2>OTP &amp; Status Pesanan</h2>
+        <p>Informasi durasi aktif nomor, pengiriman ulang kode, dan pengembalian dana otomatis.</p>
+      </div>
+
+      <div class="faq-wrap">
+        <details class="reveal" style="--d:.03s">
+          <summary>Berapa lama waktu tunggu OTP masuk?</summary>
+          <p>Setiap pesanan nomor aktif dalam batas waktu tertentu (umumnya hingga 20 menit). Selama sesi aktif, pesan atau kode verifikasi akan tampil di dashboard. Jika tidak ada OTP masuk hingga batas waktu habis, pesanan dapat berakhir kedaluwarsa dan saldo dikembalikan sesuai ketentuan sistem.</p>
+        </details>
+
+        <details class="reveal" style="--d:.06s">
+          <summary>Apakah bisa meminta kirim ulang kode OTP?</summary>
+          <p>Tergantung fitur layanan dan platform tujuan. Jika kode verifikasi pertama sudah kedaluwarsa di aplikasi tujuan, kamu bisa meminta pengiriman ulang kode dari aplikasi tersebut selama nomor masih aktif.</p>
+        </details>
+
+        <details class="reveal" style="--d:.09s">
+          <summary>Bagaimana jika OTP tidak masuk sampai waktu habis?</summary>
+          <p>Apabila tidak ada kode/pesan yang masuk hingga waktu pesanan berakhir atau pesanan dibatalkan sesuai aturan, saldo kamu akan dikembalikan ke akun zyxzotp dan kamu bisa mencoba memesan nomor lain.</p>
+        </details>
+
+        <details class="reveal" style="--d:.12s">
+          <summary>Apakah zyxzotp memiliki batas permintaan (rate limit)?</summary>
+          <p>Ya. Untuk menjaga stabilitas layanan zyxzotp bagi seluruh pengguna, sistem menerapkan pembatasan frekuensi permintaan (rate limit) secara otomatis bila aktivitas terlalu padat dalam waktu singkat.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 3. KEAMANAN & PRIVASI ===================== -->
+  <section id="keamanan-privasi">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Kategori 03</span>
+        <h2>Keamanan &amp; Privasi</h2>
+        <p>Perlindungan data pengguna, kerahasiaan pesan OTP, dan aturan penggunaan layanan.</p>
+      </div>
+
+      <div class="faq-wrap">
+        <details class="reveal" style="--d:.03s">
+          <summary>Apakah informasi pribadi saya aman di zyxzotp?</summary>
+          <p>Ya. zyxzotp tidak mengharuskan nomor telepon pribadi kamu untuk mendaftar, dan data akun diproses secara aman tanpa dibagikan kepada pihak ketiga untuk tujuan komersial yang tidak semestinya.</p>
+        </details>
+
+        <details class="reveal" style="--d:.06s">
+          <summary>Bisakah pengguna lain melihat kode OTP saya?</summary>
+          <p>Tidak. Nomor yang kamu pesan dialokasikan untuk sesi pesananmu di zyxzotp sehingga kode OTP yang masuk hanya tampil untuk akun pemesan.</p>
+        </details>
+
+        <details class="reveal" style="--d:.09s">
+          <summary>Apakah zyxzotp menyimpan pesan OTP selamanya?</summary>
+          <p>Tidak. Pesan atau kode verifikasi hanya ditampilkan selama sesi pesanan berlangsung atau dalam riwayat transaksi terbatas agar mudah kamu salin, dan tidak dijadikan arsip permanen jangka panjang.</p>
+        </details>
+
+        <details class="reveal" style="--d:.12s">
+          <summary>Apakah menggunakan nomor virtual di zyxzotp itu legal?</summary>
+          <p>Penggunaan nomor virtual untuk verifikasi SMS umumnya digunakan untuk keperluan sah seperti verifikasi akun, pengujian aplikasi, dan menjaga privasi nomor utama. Namun, setiap pengguna wajib mematuhi syarat dan ketentuan platform yang diverifikasi serta hukum yang berlaku, dan zyxzotp tidak mendukung penyalahgunaan atau penipuan.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 4. PEMECAHAN MASALAH ===================== -->
+  <section id="pemecahan-masalah">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Kategori 04</span>
+        <h2>Pemecahan Masalah</h2>
+        <p>Solusi cepat saat OTP lambat masuk, nomor sudah terpakai, atau deposit belum tercatat.</p>
+      </div>
+
+      <div class="faq-wrap">
+        <details class="reveal" style="--d:.03s">
+          <summary>Kenapa kode verifikasi saya tidak masuk?</summary>
+          <p>Coba periksa beberapa hal berikut:</p>
+          <ul>
+            <li>Pastikan pilihan negara dan layanan di zyxzotp sudah sesuai dengan aplikasi tujuan.</li>
+            <li>Beberapa platform membatasi pengiriman OTP berulang—beri jeda sejenak sebelum mencoba lagi.</li>
+            <li>Jika tetap tidak masuk hingga waktu order habis, batalkan/tunggu status berakhir lalu coba nomor lain.</li>
+          </ul>
+        </details>
+
+        <details class="reveal" style="--d:.06s">
+          <summary>Aplikasi tujuan bilang nomor sudah pernah dipakai. Bagaimana?</summary>
+          <p>Hal tersebut bisa terjadi jika nomor pernah terdaftar di platform tujuan sebelumnya. Batalkan pesanan sesuai ketentuan yang tersedia di dashboard zyxzotp dan pesan nomor baru.</p>
+        </details>
+
+        <details class="reveal" style="--d:.09s">
+          <summary>Deposit saya belum masuk ke saldo zyxzotp. Harus bagaimana?</summary>
+          <p>Periksa status tiket atau transaksi deposit kamu terlebih dahulu. Jika pembayaran sudah selesai namun saldo belum bertambah setelah beberapa saat, kirim tiket bantuan di menu <strong>Support Ticket</strong> pada dashboard zyxzotp dengan menyertakan detail transaksi kamu.</p>
+        </details>
+
+        <details class="reveal" style="--d:.12s">
+          <summary>Apakah bisa mengajukan refund untuk nomor yang tidak terpakai?</summary>
+          <p>Ya. Jika pesanan dibatalkan sesuai ketentuan atau kedaluwarsa tanpa OTP masuk, saldo akan dikembalikan ke akun zyxzotp kamu. Kamu juga bisa menghubungi admin melalui fitur tiket bantuan jika ada kendala pada saldo atau pesanan.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CTA ===================== -->
+  <section id="cta" style="padding-top:0">
+    <div class="container">
+      <div class="cta reveal">
+        <h2>Masih ada pertanyaan seputar zyxzotp?</h2>
+        <p>Masuk ke dashboard zyxzotp untuk mulai memesan nomor atau kirim tiket bantuan jika kamu membutuhkan klarifikasi lebih lanjut.</p>
+        <div class="cta-actions">
+          <a href="/user.html" class="btn btn-primary btn-lg">Buka Dashboard zyxzotp →</a>
+          <a href="/#cara" class="btn btn-ghost btn-lg">Lihat Cara Kerja</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="/" class="logo">
+          <span class="logo-mark">◈</span>
+          <span>zyxz</span>otp
+        </a>
+        <p>Platform penyedia nomor virtual dan penerimaan kode OTP di zyxzotp. Praktis, cepat, dan terkelola lewat dashboard.</p>
+      </div>
+
+      <div class="foot-col">
+        <h4>Produk</h4>
+        <ul>
+          <li><a href="/#layanan">Daftar Layanan</a></li>
+          <li><a href="/#fitur">Fitur</a></li>
+          <li><a href="/user.html">Dashboard</a></li>
+          <li><a href="/user.html#register">Daftar Akun</a></li>
+        </ul>
+      </div>
+
+      <div class="foot-col">
+        <h4>Bantuan</h4>
+        <ul>
+          <li><a href="/faq.html">FAQ</a></li>
+          <li><a href="#umum-penggunaan">Umum &amp; Penggunaan</a></li>
+          <li><a href="#otp-pesanan">OTP &amp; Pesanan</a></li>
+          <li><a href="#pemecahan-masalah">Pemecahan Masalah</a></li>
+        </ul>
+      </div>
+
+      <div class="foot-col">
+        <h4>Keamanan</h4>
+        <ul>
+          <li><a href="#keamanan-privasi">Keamanan &amp; Privasi</a></li>
+          <li><a href="/#cara">Cara Kerja</a></li>
+          <li><a href="/user.html">Support Ticket</a></li>
+          <li><a href="/user.html">Deposit Saldo</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="foot-bottom">
+      <span>© 2026 zyxzotp. Seluruh hak cipta dilindungi.</span>
+      <div class="socials">
+        <a href="/user.html" aria-label="Dashboard">DB</a>
+        <a href="/faq.html" aria-label="FAQ">?</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============ Navbar scroll effect ============ */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 12);
+}, { passive: true });
+
+/* ============ Mobile menu ============ */
+const burger = document.getElementById('burger');
+const navLinks = document.getElementById('navLinks');
+
+burger.addEventListener('click', () => {
+  const open = navLinks.classList.toggle('open');
+  burger.classList.toggle('open', open);
+  burger.setAttribute('aria-expanded', open);
+});
+
+navLinks.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+    burger.classList.remove('open');
+    burger.setAttribute('aria-expanded', 'false');
+  });
+});
+
+/* ============ Active category pill highlight ============ */
+document.querySelectorAll('.faq-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.faq-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+  });
+});
+
+/* ============ Reveal on scroll ============ */
+const revealEls = document.querySelectorAll('.reveal');
+
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+
+  revealEls.forEach(el => io.observe(el));
+} else {
+  revealEls.forEach(el => el.classList.add('in'));
+}
+</script>
+
+</body>
+</html>
