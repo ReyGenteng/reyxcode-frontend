@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Syarat &amp; Ketentuan — zyxzotp | Nomor Virtual &amp; Verifikasi OTP</title>
+<meta name="description" content="Syarat dan Ketentuan penggunaan layanan zyxzotp: kelayakan akun, penggunaan nomor virtual, pembayaran &amp; refund, larangan penggunaan, serta batasan tanggung jawab.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#040914;
+  --bg-soft:#081020;
+  --card:rgba(255,255,255,.035);
+  --border:rgba(255,255,255,.08);
+  --border-hover:rgba(59,130,246,.45);
+  --text:#e2e8f0;
+  --muted:#94a3b8;
+  --accent:#3b82f6;
+  --accent-2:#06b6d4;
+  --grad:linear-gradient(135deg,#2563eb 0%,#3b82f6 50%,#06b6d4 100%);
+  --radius:18px;
+  --container:1180px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:hidden;width:100%}
+body{
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.65;
+  overflow-x:hidden;
+  width:100%;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+
+::selection{background:rgba(59,130,246,.35);color:#fff}
+a{text-decoration:none;color:inherit}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;-webkit-tap-highlight-color:transparent}
+
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#1e293b;border-radius:20px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:#334155}
+
+.glow{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(650px 420px at 12% -5%, rgba(59,130,246,.25), transparent 70%),
+    radial-gradient(700px 500px at 88% 8%, rgba(6,182,212,.15), transparent 70%),
+    radial-gradient(600px 600px at 50% 105%, rgba(37,99,235,.10), transparent 70%);
+}
+
+.glow::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, #000 20%, transparent 75%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, #000 20%, transparent 75%);
+}
+
+.container{
+  width:100%;
+  max-width:var(--container);
+  margin-inline:auto;
+  padding-inline:22px;
+}
+
+main,header,footer{position:relative;z-index:1}
+section{padding:64px 0}
+
+/* NAVBAR */
+.nav{
+  position:sticky;
+  top:0;
+  z-index:50;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  background:rgba(4,9,20,.6);
+  border-bottom:1px solid transparent;
+  transition:border-color .3s ease, background .3s ease;
+}
+.nav.scrolled{
+  border-bottom-color:var(--border);
+  background:rgba(4,9,20,.85);
+}
+.nav-inner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  height:72px;
+}
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:800;
+  font-size:1.15rem;
+  letter-spacing:-.02em;
+  flex-shrink:0;
+}
+.logo-mark{
+  width:34px;height:34px;
+  border-radius:10px;
+  background:var(--grad);
+  display:grid;
+  place-items:center;
+  font-size:.95rem;
+  box-shadow:0 8px 24px -8px rgba(59,130,246,.9);
+}
+.logo span{color:var(--accent-2)}
+
+.nav-links{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.nav-links a{
+  padding:8px 14px;
+  border-radius:10px;
+  font-size:.9rem;
+  font-weight:500;
+  color:var(--muted);
+  transition:color .2s, background .2s;
+}
+.nav-links a:hover,
+.nav-links a.active{color:var(--text);background:rgba(255,255,255,.06)}
+
+.nav-actions{display:flex;align-items:center;gap:12px}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:11px 20px;
+  border-radius:12px;
+  font-size:.9rem;
+  font-weight:600;
+  white-space:nowrap;
+  transition:transform .2s ease, box-shadow .25s ease, background .2s, border-color .2s;
+}
+.btn-primary{
+  background:var(--grad);
+  color:#fff;
+  box-shadow:0 12px 30px -12px rgba(59,130,246,.95);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 40px -14px rgba(59,130,246,1)}
+
+.btn-ghost{
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.03);
+  color:var(--text);
+}
+.btn-ghost:hover{border-color:var(--border-hover);background:rgba(59,130,246,.08);transform:translateY(-2px)}
+
+.btn-lg{padding:15px 28px;font-size:1rem;border-radius:14px}
+.nav .btn{padding:9px 18px}
+.nav .nav-login{display:inline-flex}
+
+.burger{
+  display:none;
+  width:42px;height:42px;
+  border-radius:11px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.03);
+  place-items:center;
+}
+.burger span{
+  display:block;
+  width:18px;height:2px;
+  background:var(--text);
+  border-radius:2px;
+  position:relative;
+  transition:transform .3s;
+}
+.burger span::before,.burger span::after{
+  content:'';position:absolute;left:0;
+  width:18px;height:2px;background:var(--text);border-radius:2px;
+  transition:transform .3s, opacity .3s;
+}
+.burger span::before{top:-6px}
+.burger span::after{top:6px}
+.burger.open span{transform:rotate(45deg)}
+.burger.open span::before{transform:rotate(-90deg) translateX(6px)}
+.burger.open span::after{opacity:0}
+
+/* HERO */
+.doc-hero{
+  padding:72px 0 32px;
+  text-align:center;
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:7px 15px 7px 9px;
+  border-radius:100px;
+  border:1px solid rgba(59,130,246,.35);
+  background:rgba(59,130,246,.10);
+  font-size:.8rem;
+  font-weight:600;
+  color:#93c5fd;
+  margin-bottom:20px;
+}
+.pulse{
+  width:8px;height:8px;
+  border-radius:50%;
+  background:var(--accent-2);
+  position:relative;
+  flex-shrink:0;
+}
+.pulse::after{
+  content:'';
+  position:absolute;inset:0;
+  border-radius:50%;
+  background:var(--accent-2);
+  animation:ping 1.8s cubic-bezier(0,0,.2,1) infinite;
+}
+@keyframes ping{75%,100%{transform:scale(3);opacity:0}}
+
+.doc-hero h1{
+  font-size:clamp(2.05rem,4.3vw,3.2rem);
+  line-height:1.12;
+  letter-spacing:-.035em;
+  font-weight:800;
+  margin-bottom:14px;
+}
+.doc-hero h1 .grad{
+  background:var(--grad);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.doc-hero p.lead{
+  max-width:650px;
+  margin:0 auto;
+  color:var(--muted);
+  font-size:1rem;
+}
+
+/* LEGAL CARDS */
+.legal-wrap{
+  max-width:860px;
+  margin-inline:auto;
+  display:grid;
+  gap:20px;
+}
+.legal-card{
+  padding:28px 26px;
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  background:var(--card);
+  transition:border-color .25s, background .25s;
+}
+.legal-card:hover{
+  border-color:var(--border-hover);
+  background:rgba(255,255,255,.045);
+}
+.legal-kicker{
+  display:inline-block;
+  font-size:.74rem;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--accent-2);
+  margin-bottom:8px;
+}
+.legal-card h2{
+  font-size:1.25rem;
+  font-weight:800;
+  letter-spacing:-.02em;
+  margin-bottom:12px;
+  color:#fff;
+}
+.legal-card p{
+  font-size:.92rem;
+  color:var(--muted);
+  margin-bottom:12px;
+}
+.legal-card p:last-child{margin-bottom:0}
+.legal-card ul{
+  padding-left:20px;
+  display:grid;
+  gap:8px;
+  font-size:.9rem;
+  color:var(--muted);
+}
+.legal-card strong{color:var(--text)}
+
+/* CTA */
+.cta{
+  position:relative;
+  padding:56px 36px;
+  border-radius:28px;
+  text-align:center;
+  overflow:hidden;
+  border:1px solid rgba(59,130,246,.3);
+  background:
+    radial-gradient(600px 300px at 50% 0%, rgba(59,130,246,.28), transparent 70%),
+    linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01));
+}
+.cta h2{
+  font-size:clamp(1.5rem,3.1vw,2.15rem);
+  letter-spacing:-.03em;
+  font-weight:800;
+  margin-bottom:12px;
+}
+.cta p{
+  color:var(--muted);
+  max-width:540px;
+  margin:0 auto 26px;
+}
+.cta-actions{
+  display:flex;gap:14px;justify-content:center;flex-wrap:wrap;
+}
+
+/* FOOTER */
+footer{
+  border-top:1px solid var(--border);
+  padding:56px 0 34px;
+  margin-top:20px;
+}
+.foot-grid{
+  display:grid;
+  grid-template-columns:1.6fr 1fr 1fr 1fr;
+  gap:40px;
+  margin-bottom:44px;
+}
+.foot-brand p{
+  font-size:.86rem;
+  color:var(--muted);
+  margin-top:16px;
+  max-width:280px;
+}
+.foot-col h4{
+  font-size:.8rem;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:#fff;
+  margin-bottom:16px;
+}
+.foot-col ul{list-style:none;display:grid;gap:11px}
+.foot-col a{
+  font-size:.87rem;
+  color:var(--muted);
+  transition:color .2s;
+}
+.foot-col a:hover{color:var(--accent-2)}
+
+.foot-bottom{
+  border-top:1px solid var(--border);
+  padding-top:24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  font-size:.82rem;
+  color:var(--muted);
+}
+.socials{display:flex;gap:10px}
+.socials a{
+  width:36px;height:36px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.03);
+  display:grid;place-items:center;
+  font-size:.85rem;
+  transition:border-color .2s, background .2s, transform .2s;
+}
+.socials a:hover{
+  border-color:var(--border-hover);
+  background:rgba(59,130,246,.12);
+  transform:translateY(-2px);
+}
+
+.reveal{
+  opacity:0;
+  transform:translateY(22px);
+  transition:opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+  transition-delay:var(--d,0s);
+}
+.reveal.in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:.01ms!important}
+  .reveal{opacity:1;transform:none}
+}
+
+@media (max-width:980px){
+  .foot-grid{grid-template-columns:1fr 1fr;gap:32px}
+  .foot-brand{grid-column:1/-1}
+}
+
+@media (max-width:760px){
+  section{padding:52px 0}
+  .nav-links{
+    position:absolute;
+    top:72px;left:0;right:0;
+    flex-direction:column;
+    align-items:stretch;
+    gap:2px;
+    padding:14px 18px 20px;
+    background:rgba(4,9,20,.97);
+    backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+    transform:translateY(-12px);
+    opacity:0;
+    visibility:hidden;
+    transition:opacity .25s, transform .25s, visibility .25s;
+  }
+  .nav-links.open{opacity:1;visibility:visible;transform:none}
+  .nav-links a{padding:12px 14px;font-size:.95rem}
+  .burger{display:grid}
+  .nav .nav-login{display:none}
+  .nav-actions .btn-primary{display:none}
+  .doc-hero{padding:52px 0 24px}
+  .legal-card{padding:22px 20px}
+  .cta{padding:44px 22px}
+}
+
+@media (max-width:520px){
+  .cta-actions{flex-direction:column;gap:10px}
+  .cta-actions .btn{width:100%}
+  .foot-grid{grid-template-columns:1fr}
+  .foot-bottom{justify-content:center;text-align:center}
+}
+</style>
+</head>
+
+<body>
+
+<div class="glow" aria-hidden="true"></div>
+
+<!-- NAVBAR -->
+<header class="nav" id="nav">
+  <div class="container nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark">◈</span>
+      <span>zyxz</span>otp
+    </a>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="/#fitur">Fitur</a>
+      <a href="/#cara">Cara Kerja</a>
+      <a href="/#layanan">Layanan</a>
+      <a href="/faq.html">FAQ</a>
+    </nav>
+
+    <div class="nav-actions">
+      <a href="/user.html" class="btn btn-ghost nav-login">Masuk</a>
+      <a href="/user.html#register" class="btn btn-primary">Mulai Sekarang</a>
+      <button type="button" class="burger" id="burger" aria-label="Buka menu" aria-expanded="false">
+        <span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section class="doc-hero">
+    <div class="container">
+      <div class="badge reveal">
+        <span class="pulse"></span>
+        Ketentuan Layanan · zyxzotp
+      </div>
+      <h1 class="reveal" style="--d:.06s">
+        Syarat &amp; <span class="grad">Ketentuan</span> zyxzotp
+      </h1>
+      <p class="lead reveal" style="--d:.12s">
+        Dengan mendaftar, mengisi saldo, atau memesan nomor virtual di zyxzotp, Anda menyatakan telah membaca dan menyetujui ketentuan penggunaan berikut.
+      </p>
+    </div>
+  </section>
+
+  <section style="padding-top:16px">
+    <div class="container legal-wrap">
+
+      <article class="legal-card reveal" style="--d:.03s">
+        <span class="legal-kicker">Pasal 01</span>
+        <h2>1. Penerimaan Ketentuan &amp; Kelayakan Akun</h2>
+        <p>
+          Layanan zyxzotp disediakan untuk penggunaan sesuai hukum yang berlaku dan syarat platform terkait. Anda bertanggung jawab penuh atas keamanan akun zyxzotp Anda, termasuk menjaga kerahasiaan email, kata sandi, serta seluruh aktivitas yang terjadi melalui akun tersebut.
+        </p>
+      </article>
+
+      <article class="legal-card reveal" style="--d:.06s">
+        <span class="legal-kicker">Pasal 02</span>
+        <h2>2. Penggunaan Nomor Virtual &amp; OTP</h2>
+        <p>
+          zyxzotp menyediakan nomor virtual untuk menerima pesan atau kode verifikasi (OTP) sesuai stok dan layanan yang tersedia di dashboard:
+        </p>
+        <ul>
+          <li>Ketersediaan nomor, harga, dan kecepatan pengiriman OTP dapat bervariasi tergantung operator, negara, serta sistem platform pihak ketiga tujuan.</li>
+          <li>zyxzotp tidak menjamin bahwa seluruh aplikasi atau layanan pihak ketiga akan selalu menerima nomor virtual pada setiap waktu.</li>
+          <li>Anda wajib memastikan aplikasi tujuan sudah siap menerima kode sebelum atau saat pesanan nomor berjalan.</li>
+        </ul>
+      </article>
+
+      <article class="legal-card reveal" style="--d:.09s">
+        <span class="legal-kicker">Pasal 03</span>
+        <h2>3. Pembayaran Saldo, Pembatalan &amp; Refund</h2>
+        <p>
+          Transaksi pemesanan nomor di zyxzotp menggunakan saldo akun yang telah ditambahkan melalui mekanisme deposit yang tersedia:
+        </p>
+        <ul>
+          <li>Jika pesanan dibatalkan sesuai ketentuan yang berlaku di dashboard atau berakhir tanpa OTP masuk, saldo akan dikembalikan ke akun zyxzotp Anda.</li>
+          <li>Saldo akun digunakan di dalam layanan zyxzotp; penarikan dana atau penyesuaian khusus tunduk pada kebijakan dan verifikasi yang berlaku.</li>
+          <li>Jika terjadi ketidaksesuaian saldo atau status transaksi, segera hubungi dukungan melalui tiket bantuan di dashboard zyxzotp.</li>
+        </ul>
+      </article>
+
+      <article class="legal-card reveal" style="--d:.12s">
+        <span class="legal-kicker">Pasal 04</span>
+        <h2>4. Penggunaan yang Dilarang</h2>
+        <p>
+          Pengguna dilarang menggunakan layanan zyxzotp untuk tindakan yang melanggar hukum atau merugikan pihak lain, termasuk namun tidak terbatas pada:
+        </p>
+        <ul>
+          <li>Penipuan, pemerasan, pencurian identitas, atau aktivitas ilegal lainnya.</li>
+          <li>Spam massal, penyalahgunaan sistem, atau upaya merusak/mengganggu stabilitas infrastruktur zyxzotp.</li>
+          <li>Melakukan otomatisasi berlebihan atau melewati pembatasan akses (rate limit) yang diterapkan oleh zyxzotp.</li>
+        </ul>
+      </article>
+
+      <article class="legal-card reveal" style="--d:.15s">
+        <span class="legal-kicker">Pasal 05</span>
+        <h2>5. Penangguhan Akun &amp; Batasan Tanggung Jawab</h2>
+        <p>
+          zyxzotp berhak membatasi atau menangguhkan akses akun apabila ditemukan indikasi pelanggaran terhadap Syarat &amp; Ketentuan ini atau risiko keamanan. Layanan zyxzotp disediakan sebagaimana adanya ("as is"), dan zyxzotp tidak bertanggung jawab atas kerugian tidak langsung atau kebijakan pemblokiran yang ditetapkan oleh platform pihak ketiga yang Anda daftarkan.
+        </p>
+      </article>
+
+      <article class="legal-card reveal" style="--d:.18s">
+        <span class="legal-kicker">Pasal 06</span>
+        <h2>6. Perubahan Ketentuan</h2>
+        <p>
+          zyxzotp dapat memperbarui Syarat &amp; Ketentuan ini dari waktu ke waktu untuk menyesuaikan dengan perkembangan layanan dan regulasi. Melanjutkan penggunaan zyxzotp setelah perubahan dipublikasikan berarti Anda menyetujui ketentuan yang diperbarui.
+        </p>
+      </article>
+
+    </div>
+  </section>
+
+  <section id="cta" style="padding-top:8px">
+    <div class="container">
+      <div class="cta reveal">
+        <h2>Siap mulai menggunakan zyxzotp?</h2>
+        <p>Pelajari juga Kebijakan Privasi dan FAQ kami, atau langsung buka dashboard untuk mengelola nomor dan OTP Anda.</p>
+        <div class="cta-actions">
+          <a href="/user.html" class="btn btn-primary btn-lg">Buka Dashboard zyxzotp →</a>
+          <a href="/privacy.html" class="btn btn-ghost btn-lg">Kebijakan Privasi</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="/" class="logo">
+          <span class="logo-mark">◈</span>
+          <span>zyxz</span>otp
+        </a>
+        <p>Platform penyedia nomor virtual dan penerimaan kode OTP di zyxzotp. Praktis, cepat, dan terkelola lewat dashboard.</p>
+      </div>
+
+      <div class="foot-col">
+        <h4>Produk</h4>
+        <ul>
+          <li><a href="/#layanan">Daftar Layanan</a></li>
+          <li><a href="/#fitur">Fitur</a></li>
+          <li><a href="/user.html">Dashboard</a></li>
+          <li><a href="/user.html#register">Daftar Akun</a></li>
+        </ul>
+      </div>
+
+      <div class="foot-col">
+        <h4>Bantuan</h4>
+        <ul>
+          <li><a href="/faq.html">FAQ</a></li>
+          <li><a href="/faq.html#umum-penggunaan">Umum &amp; Penggunaan</a></li>
+          <li><a href="/faq.html#otp-pesanan">OTP &amp; Pesanan</a></li>
+          <li><a href="/faq.html#pemecahan-masalah">Pemecahan Masalah</a></li>
+        </ul>
+      </div>
+
+      <div class="foot-col">
+        <h4>Legal &amp; Info</h4>
+        <ul>
+          <li><a href="/privacy.html">Kebijakan Privasi</a></li>
+          <li><a href="/terms.html">Syarat &amp; Ketentuan</a></li>
+          <li><a href="/#cara">Cara Kerja</a></li>
+          <li><a href="/user.html">Support Ticket</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="foot-bottom">
+      <span>© 2026 zyxzotp. Seluruh hak cipta dilindungi.</span>
+      <div class="socials">
+        <a href="/faq.html" aria-label="FAQ">?</a>
+        <a href="/user.html" aria-label="Dashboard">DB</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 12);
+}, { passive: true });
+
+const burger = document.getElementById('burger');
+const navLinks = document.getElementById('navLinks');
+
+burger.addEventListener('click', () => {
+  const open = navLinks.classList.toggle('open');
+  burger.classList.toggle('open', open);
+  burger.setAttribute('aria-expanded', open);
+});
+
+navLinks.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+    burger.classList.remove('open');
+    burger.setAttribute('aria-expanded', 'false');
+  });
+});
+
+const revealEls = document.querySelectorAll('.reveal');
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  revealEls.forEach(el => io.observe(el));
+} else {
+  revealEls.forEach(el => el.classList.add('in'));
+}
+</script>
+
+</body>
+</html>
