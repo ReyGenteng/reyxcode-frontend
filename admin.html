@@ -30,7 +30,7 @@
   --accent-2:#06b6d4;
   --grad:linear-gradient(135deg,#2563eb 0%,#3b82f6 50%,#06b6d4 100%);
   --radius:16px;
-  --sidebar-w:260px;
+  --sidebar-w:250px;
 }
 
 @layer base {
@@ -73,7 +73,7 @@
 .glow {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
   background:
     radial-gradient(800px 500px at 0% 0%, rgba(59,130,246,.15), transparent 70%),
@@ -85,26 +85,23 @@
   width: 100%;
   min-height: 100vh;
   position: relative;
-  z-index: 1;
 }
 
 /* SIDEBAR */
 .sidebar {
   width: var(--sidebar-w);
   height: 100vh;
-  height: 100dvh;
   position: fixed;
   top: 0;
   left: 0;
-  background: #081020;
+  background: var(--bg-soft);
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   padding: 24px 16px;
-  z-index: 9999;
+  z-index: 300;
   overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  pointer-events: auto;
+  transition: transform 0.25s ease;
 }
 
 .logo {
@@ -137,44 +134,38 @@
 }
 .nav-item {
   width: 100%;
-  min-height: 46px;
+  min-height: 44px;
   text-align: left;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 11px 14px;
+  padding: 10px 14px;
   border-radius: 12px;
-  font-size: .9rem;
+  font-size: .88rem;
   font-weight: 600;
   color: var(--muted);
-  position: relative;
-  z-index: 10000;
-  pointer-events: auto;
-  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  transition: all 0.2s;
 }
 .nav-item-left {
   display: flex;
   align-items: center;
   gap: 12px;
   min-width: 0;
-  pointer-events: none;
 }
-.nav-item:hover,
-.nav-item:active {
-  background: rgba(255,255,255,.07);
+.nav-item:hover {
+  background: rgba(255,255,255,.04);
   color: var(--text);
 }
 .nav-item.active {
-  background: rgba(59,130,246,.18);
+  background: rgba(59,130,246,.14);
   color: var(--accent);
-  border: 1px solid rgba(59,130,246,.35);
+  border: 1px solid rgba(59,130,246,.25);
 }
 .nav-icon {
   width: 18px; height: 18px;
   flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
-  pointer-events: none;
 }
 
 .sidebar-footer {
@@ -222,8 +213,6 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 4px;
-  position: relative;
-  z-index: 20;
 }
 
 .page-header {
@@ -383,26 +372,22 @@
   background: rgba(255,255,255,.025);
 }
 
-/* OVERLAY MOBILE */
+/* OVERLAY MOBILE (DI SEBELAH KANAN SIDEBAR) */
 .sidebar-overlay {
   display: none;
   position: fixed;
-  inset: 0;
-  width: 100vw;
+  top: 0;
+  left: 250px;
+  width: calc(100% - 250px);
   height: 100vh;
-  height: 100dvh;
   background: rgba(0, 0, 0, 0.55);
-  z-index: 9990;
-  pointer-events: auto;
+  z-index: 250;
 }
 .sidebar-overlay.open {
   display: block;
 }
 
 /* SweetAlert dark theme override */
-.swal2-container {
-  z-index: 20000 !important;
-}
 .swal2-popup {
   border: 1px solid rgba(255,255,255,.12) !important;
   border-radius: 18px !important;
@@ -416,13 +401,12 @@
 @media (max-width: 768px) {
   .app-container { flex-direction: column; }
   .sidebar {
-    display: none;
-    width: 256px;
-    max-width: 82vw;
-    box-shadow: 12px 0 32px rgba(0,0,0,0.75);
+    width: 250px;
+    transform: translateX(-100%);
+    box-shadow: 10px 0 30px rgba(0,0,0,0.6);
   }
   .sidebar.open {
-    display: flex;
+    transform: translateX(0);
   }
   .main-content {
     width: 100%;
@@ -445,14 +429,14 @@
 <div class="app-container">
 
   <!-- ===================== SIDEBAR ===================== -->
-  <aside class="sidebar" id="sidebar" onclick="event.stopPropagation()">
+  <aside class="sidebar" id="sidebar">
     <a href="/" class="logo">
       <span class="logo-mark">◈</span>
       <span>zyxz</span>otp
     </a>
 
     <nav class="nav-menu" aria-label="Menu Admin">
-      <button type="button" onclick="selectAdminTab('users', event)" class="nav-item active" id="nav-users">
+      <button type="button" onclick="selectAdminTab('users')" class="nav-item active" id="nav-users">
         <span class="nav-item-left">
           <span class="nav-icon"><i class="fa-solid fa-users"></i></span>
           <span>Manage Users</span>
@@ -460,7 +444,7 @@
         <span id="countUsers" class="text-xs font-mono text-gray-400">0</span>
       </button>
 
-      <button type="button" onclick="selectAdminTab('orders', event)" class="nav-item" id="nav-orders">
+      <button type="button" onclick="selectAdminTab('orders')" class="nav-item" id="nav-orders">
         <span class="nav-item-left">
           <span class="nav-icon"><i class="fa-solid fa-sim-card"></i></span>
           <span>Manage Orders</span>
@@ -468,14 +452,14 @@
         <span id="countOrders" class="text-xs font-mono text-gray-400">0</span>
       </button>
 
-      <button type="button" onclick="selectAdminTab('database', event)" class="nav-item" id="nav-database">
+      <button type="button" onclick="selectAdminTab('database')" class="nav-item" id="nav-database">
         <span class="nav-item-left">
           <span class="nav-icon"><i class="fa-solid fa-database"></i></span>
           <span>Database Editor</span>
         </span>
       </button>
 
-      <button type="button" onclick="selectAdminTab('deposits', event)" class="nav-item" id="nav-deposits">
+      <button type="button" onclick="selectAdminTab('deposits')" class="nav-item" id="nav-deposits">
         <span class="nav-item-left">
           <span class="nav-icon"><i class="fa-solid fa-wallet"></i></span>
           <span>Deposit &amp; Chat</span>
@@ -483,7 +467,7 @@
         <span id="badgePendingDep" class="text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full font-mono">0</span>
       </button>
 
-      <button type="button" onclick="selectAdminTab('tickets', event)" class="nav-item" id="nav-tickets">
+      <button type="button" onclick="selectAdminTab('tickets')" class="nav-item" id="nav-tickets">
         <span class="nav-item-left">
           <span class="nav-icon"><i class="fa-solid fa-headset"></i></span>
           <span>Support Tickets</span>
@@ -522,7 +506,7 @@
 
     <!-- Topbar Mobile -->
     <div class="topbar-mobile">
-      <button type="button" class="btn btn-ghost" onclick="openSidebar(event)" aria-label="Buka Menu" style="width:42px;height:42px;padding:0;">
+      <button type="button" class="btn btn-ghost" onclick="openSidebar()" aria-label="Buka Menu" style="width:42px;height:42px;padding:0;">
         <i class="fa-solid fa-bars"></i>
       </button>
       <div class="logo" style="font-size:1.1rem;padding:0;margin:0;">
@@ -539,7 +523,7 @@
         <p>Kelola user, orderan, deposit, tiket, dan data Realtime Database <span class="text-cyan-400 font-semibold">zyxzotp</span>.</p>
       </div>
       <div class="flex items-center gap-2">
-        <button type="button" onclick="selectAdminTab('database', event)" class="btn btn-ghost">
+        <button type="button" onclick="selectAdminTab('database')" class="btn btn-ghost">
           <i class="fa-solid fa-database text-cyan-400"></i> Edit Database
         </button>
         <button type="button" onclick="logoutAdmin()" class="btn btn-danger">
@@ -769,26 +753,17 @@
       auth.signOut().then(() => window.location.replace("/"));
   }
 
-  function openSidebar(event) {
-      if (event) {
-          event.preventDefault();
-          event.stopPropagation();
-      }
-      document.getElementById('sidebar')?.classList.add('open');
-      document.getElementById('sidebarOverlay')?.classList.add('open');
+  function openSidebar() {
+      document.getElementById('sidebar').classList.add('open');
+      document.getElementById('sidebarOverlay').classList.add('open');
   }
 
   function closeSidebar() {
-      document.getElementById('sidebar')?.classList.remove('open');
-      document.getElementById('sidebarOverlay')?.classList.remove('open');
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebarOverlay').classList.remove('open');
   }
 
-  function selectAdminTab(tab, event) {
-      if (event) {
-          event.preventDefault();
-          event.stopPropagation();
-      }
-
+  function selectAdminTab(tab) {
       ['users', 'orders', 'database', 'deposits', 'tickets'].forEach(t => {
           const sec = document.getElementById(`view-${t}`);
           const nav = document.getElementById(`nav-${t}`);
